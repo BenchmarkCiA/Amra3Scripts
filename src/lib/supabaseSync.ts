@@ -34,6 +34,7 @@ function mapChild(row: any): Child {
     stars: row.stars,
     xp: row.xp,
     equippedFamily: row.equipped_family ?? null,
+    quizLevels: row.quiz_levels ?? {},
   };
 }
 
@@ -166,6 +167,20 @@ function mapScoringConfig(row: any): ScoringConfig {
 
 // ---- initial load --------------------------------------------------------
 
+// Supabase returns at most 1,000 rows per request. History grows past that,
+// and a missing page would make finished tasks look undone.
+async function fetchAll(table: string, orderBy: string): Promise<{ data: any[]; error: unknown }> {
+  const db = must();
+  const size = 1000;
+  const data: any[] = [];
+  for (let from = 0; ; from += size) {
+    const res = await db.from(table).select('*').order(orderBy).order('id').range(from, from + size - 1);
+    if (res.error) return { data, error: res.error };
+    data.push(...(res.data ?? []));
+    if ((res.data ?? []).length < size) return { data, error: null };
+  }
+}
+
 export async function fetchAppState(): Promise<AppState | null> {
   const db = must();
   const [
@@ -186,9 +201,9 @@ export async function fetchAppState(): Promise<AppState | null> {
   ] = await Promise.all([
     db.from('children').select('*').order('created_at'),
     db.from('challenges').select('*').order('created_at'),
-    db.from('challenge_completions').select('*'),
-    db.from('star_transactions').select('*').order('created_at'),
-    db.from('xp_transactions').select('*').order('created_at'),
+    fetchAll('challenge_completions', 'date'),
+    fetchAll('star_transactions', 'created_at'),
+    fetchAll('xp_transactions', 'created_at'),
     db.from('rewards').select('*'),
     db.from('reward_redemptions').select('*').order('created_at'),
     db.from('streaks').select('*'),
@@ -329,7 +344,7 @@ export async function syncActionToSupabase(action: Action, prevState: AppState, 
         status: 'completed',
         stars_earned: reward.stars,
         xp_earned: reward.xp,
-        score: { correct: action.correctCount, total: action.totalQuestions, details: action.details },
+        score: { correct: action.correctCount, total: action.totalQuestions, details: action.details, ...(action.level ? { level: action.level } : {}) },
         completed_at: new Date().toISOString(),
       });
       if (error) throw error;
@@ -482,6 +497,12 @@ export async function syncActionToSupabase(action: Action, prevState: AppState, 
     }
     case 'UPDATE_CHILD_NAME': {
       const { error } = await db.from('children').update({ name: action.name }).eq('id', action.childId);
+      if (error) throw error;
+      return;
+    }
+    case 'SET_QUIZ_LEVEL': {
+      const child = nextState.children.find((c) => c.id === action.childId);
+      const { error } = await db.from('children').update({ quiz_levels: child?.quizLevels ?? {} }).eq('id', action.childId);
       if (error) throw error;
       return;
     }

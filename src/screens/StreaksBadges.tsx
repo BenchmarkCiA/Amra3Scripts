@@ -1,6 +1,6 @@
 import type { Child } from '../types';
 import { useStore, defaultBadges } from '../state/store';
-import { isBadgeUnlocked } from '../lib/badges';
+import { badgeProgress } from '../lib/badges';
 import { initialStreak } from '../lib/streak';
 import { localizeBadge, t } from '../lib/i18n';
 
@@ -39,13 +39,19 @@ export function StreaksBadges({ child }: Props) {
 
       <div className="badge-grid">
         {defaultBadges.map((badge) => {
-          const unlocked = isBadgeUnlocked(state, child.id, badge);
+          const progress = badgeProgress(state, child.id, badge);
+          const unlocked = progress >= badge.threshold;
           const localized = localizeBadge(lang, badge);
           return (
             <div key={badge.id} className={`badge-card${unlocked ? '' : ' locked'}`}>
-              <div className="badge-icon">⭐</div>
+              <div className="badge-icon">{badge.icon}</div>
               <div className="badge-name">{localized.name}</div>
               <div className="badge-desc">{localized.description}</div>
+              {!unlocked && badge.threshold > 1 && (
+                <div className="badge-desc" dir="ltr" style={{ fontWeight: 800 }}>
+                  {progress} / {badge.threshold}
+                </div>
+              )}
             </div>
           );
         })}

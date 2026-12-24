@@ -5,6 +5,7 @@ import { getTodayItemsForChild, isDone } from '../lib/selectors';
 import { CATEGORY_COLOR, computeReward } from '../lib/scoring';
 import { categoryLabel, localizeChallengeText, localizeRewardName, t } from '../lib/i18n';
 import { todayISO } from '../lib/id';
+import { todaysVariant, variantTitle } from '../lib/taskVariants';
 
 interface Props {
   child: Child;
@@ -68,11 +69,12 @@ export function KidHome({ child, onOpenTask }: Props) {
                 {categoryLabel(lang, challenge.category).toUpperCase()}
               </span>
               <div className="quest-info">
-                <div className="quest-title">{localizeChallengeText(lang, challenge).title}</div>
+                <div className="quest-title">{todaysVariant(challenge, child, lang, todayISO()) ? variantTitle(challenge, lang) : localizeChallengeText(lang, challenge).title}</div>
                 <div className="quest-reward">
                   {completion?.status === 'awaiting_approval'
                     ? t(lang, 'waitingApproval')
                     : <span dir="ltr">{`+${reward.stars} ⭐ +${reward.xp} XP`}</span>}
+                  {challenge.recurrence === 'weekly' && challenge.weekday === undefined && ` · ${t(lang, 'onceAWeek')}`}
                 </div>
               </div>
               {reward.bonusApplied && !done && <span className="bonus-pill" dir="ltr">+{reward.bonusPct}%</span>}

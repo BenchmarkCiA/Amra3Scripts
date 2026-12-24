@@ -512,6 +512,33 @@ it's almost certainly in `src/lib/supabaseSync.ts` or `supabaseClient.ts`.
   offset 10 days apart in that cycle so siblings never get the same fact on
   the same day.
 
+## Adaptive quizzes and variety (December 2026)
+
+The kids said math and English repeated too much, and the history agreed
+(370 English questions asked, 70 different). System-made math, English and
+picture quizzes no longer draw from the fixed `challenges.quiz` pools:
+
+- `src/lib/quizEngine/` builds each day's 10 questions from templates and the
+  word bank in `src/data/englishWords.ts`, skipping what that child already
+  saw and bringing back up to 2 recent mistakes. Results from today are
+  ignored, so a quiz can't change while it's open. `score.details[].key`
+  identifies each question.
+- Difficulty runs from level 1 to 6 per child and subject: up after 3 quizzes
+  averaging 90%, down after 2 averaging 60%. Nothing stores the level; it's
+  replayed from `score.level` in the history. Parent > Stats can set it by
+  hand (`children.quiz_levels`), and it adapts from there.
+- "Champion of the Week" (`src/data/weeklyTrivia.ts`) is a weekly challenge
+  with no weekday: open any day, once per Sunday-Saturday week. Its question
+  keys are positional, so add new lines at the end.
+- The youngest child's explorer, movement and adventure tasks show a new
+  mission every day (`src/data/taskVariants.ts`), saved in the completion note.
+- Badges can count quizzes, perfect scores, streaks and levels gained, not
+  only completions.
+- History is loaded in pages, since Supabase returns 1,000 rows at most.
+
+Parent-made quizzes still use their own questions. The old pools stay in the
+database as a fallback for cached copies of the app.
+
 ## Deliberately deferred (see PRD §39's own "don't build everything at once")
 
 These are called out in the PRD itself as v1.5/v2/v3 scope, or need infrastructure

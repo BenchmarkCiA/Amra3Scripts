@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import type { Child } from '../types';
+import type { Child, QuizSubject } from '../types';
 import { useStore, type AppState } from '../state/store';
 import { availableMonths, getMonthlyStats, getTodayItemsForChild, isDone } from '../lib/selectors';
 import { CATEGORY_LABEL } from '../lib/scoring';
 import { todayISO } from '../lib/id';
+import { currentLevel, engineSubject, MAX_LEVEL } from '../lib/quizEngine/levels';
 import { QuizAnswerDetails } from '../components/QuizAnswerDetails';
 
 function formatMonthLabel(yearMonth: string): string {
@@ -102,6 +103,45 @@ function RedemptionHistory({ state, child, month }: { state: AppState; child: Ch
   );
 }
 
+const SUBJECT_LABEL: Record<QuizSubject, string> = { math: 'Math', english: 'English', creative: 'Picture Puzzle' };
+
+// Quizzes move up a level after 3 easy ones and down after 2 hard ones. A
+// parent can move the level by hand; it keeps adapting from there.
+function QuizLevels({ child }: { child: Child }) {
+  const { state, dispatch } = useStore();
+  const rows = state.challenges.flatMap((challenge) => {
+    const subject = challenge.assignedTo.includes(child.id) && challenge.active ? engineSubject(challenge, child) : null;
+    if (!subject || subject === 'weekly') return [];
+    const results = state.completions.filter((c) => c.childId === child.id && c.challengeId === challenge.id);
+    return [{ subject, level: currentLevel(child, subject, results) }];
+  });
+  if (rows.length === 0) return null;
+  const set = (subject: QuizSubject, level: number) =>
+    dispatch({ type: 'SET_QUIZ_LEVEL', childId: child.id, subject, level, since: new Date().toISOString() });
+
+  return (
+    <div style={{ marginTop: 12 }}>
+      <div className="quest-reward" style={{ marginBottom: 6 }}>
+        Quiz level (adapts by itself, 1 = easiest)
+      </div>
+      {rows.map(({ subject, level }) => (
+        <div key={subject} className="approval-row" style={{ padding: '6px 0' }}>
+          <div className="quest-title" style={{ fontSize: 12.5 }}>{SUBJECT_LABEL[subject]}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button className="small-btn btn-secondary" aria-label={`${SUBJECT_LABEL[subject]} easier`} disabled={level <= 1} onClick={() => set(subject, level - 1)}>
+              −
+            </button>
+            <span dir="ltr" className="quest-title" data-testid={`level-${subject}`}>{level} / {MAX_LEVEL}</span>
+            <button className="small-btn btn-secondary" aria-label={`${SUBJECT_LABEL[subject]} harder`} disabled={level >= MAX_LEVEL} onClick={() => set(subject, level + 1)}>
+              +
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function ParentStats() {
   const { state } = useStore();
   const months = availableMonths(state);
@@ -168,6 +208,7 @@ export function ParentStats() {
               <div className="empty-state" style={{ padding: '10px 0' }}>Nothing completed this month yet.</div>
             )}
 
+            <QuizLevels child={child} />
             <RedemptionHistory state={state} child={child} month={month} />
             <DayReview state={state} child={child} />
           </div>

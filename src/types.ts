@@ -29,6 +29,7 @@ export interface QuizQuestion {
   choices: string[];
   correctIndex: number;
   exampleSentence?: string; // English quizzes: a sentence using the correct word
+  key?: string; // stable id from the quiz engine, used to avoid repeats
 }
 
 // A drawing prompt's "guide" is a few simple pre-drawn shapes (in a 256x180
@@ -64,7 +65,7 @@ export interface Challenge {
   comparisonIcons?: string[]; // for kind: 'bigger' — icon pool; 2 are shown per round at different sizes
   missingIcons?: string[]; // for kind: 'missing' — icon pool; 5 shown per round, one hidden
   dueDate?: string; // ISO date, for 'once' challenges
-  weekday?: number; // 0-6, for 'weekly' challenges
+  weekday?: number; // 0-6, for 'weekly' challenges; absent = any day, once per week
   active: boolean;
   createdAt: string;
 }
@@ -80,6 +81,7 @@ export interface QuizAnswerDetail {
   question: string;
   correctAnswer: string;
   correct: boolean; // true if answered correctly on the first attempt
+  key?: string; // QuizQuestion.key, when the quiz engine made the question
 }
 
 export interface ChallengeCompletion {
@@ -90,13 +92,16 @@ export interface ChallengeCompletion {
   status: CompletionStatus;
   starsEarned: number;
   xpEarned: number;
-  score?: { correct: number; total: number; details?: QuizAnswerDetail[] };
+  score?: { correct: number; total: number; details?: QuizAnswerDetail[]; level?: number };
   note?: string; // what-I-did text (helping-others) or the discovery fact learned
   completedAt?: string;
   resolvedAt?: string;
 }
 
 export type ReadingLevel = 'non-reader' | 'emerging' | 'fluent';
+
+// Subjects whose difficulty adapts per child.
+export type QuizSubject = 'math' | 'english' | 'creative';
 
 export interface Child {
   id: string;
@@ -108,6 +113,7 @@ export interface Child {
   stars: number;
   xp: number;
   equippedFamily: string | null; // DigitalItem.familyId currently shown as this child's avatar
+  quizLevels?: Partial<Record<QuizSubject, { level: number; since: string }>>; // a parent's manual level choice
 }
 
 export interface StarTransaction {
@@ -152,7 +158,9 @@ export interface Badge {
   name: string;
   description: string;
   category?: Category;
-  threshold: number; // count of qualifying completions
+  rule?: 'quizzes' | 'perfect' | 'streak' | 'level'; // default: count completions
+  icon: string;
+  threshold: number;
 }
 
 export interface StreakInfo {

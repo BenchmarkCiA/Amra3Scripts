@@ -991,6 +991,22 @@ export const defaultChallenges: Challenge[] = [
   quizChallenge('Math Quest', 'Solve 10 questions to earn Stars!', ['alex'], 4, 'math', alexMath),
   quizChallenge('Word Wizard', 'Pick the right word, 10 rounds!', ['alex'], 3, 'english', alexEnglish),
   {
+    // Questions come from the quiz engine (src/data/weeklyTrivia.ts).
+    // Weekly with no weekday: open any day until done once that week.
+    id: makeId(),
+    title: 'Champion of the Week',
+    description: 'Football and brain teasers. 10 questions, once a week!',
+    category: 'logic',
+    kind: 'quiz',
+    difficulty: 5,
+    requiresApproval: false,
+    recurrence: 'weekly',
+    assignedTo: ['alex'],
+    createdBy: 'system',
+    active: true,
+    createdAt: new Date().toISOString(),
+  },
+  {
     id: makeId(),
     title: 'Room Rescue',
     description: 'Tidy your room or help with a chore at home.',
@@ -1048,10 +1064,24 @@ export const defaultRewards: Reward[] = [
 
 // PRD §22 — badges are recognition, not big rewards.
 export const defaultBadges: Badge[] = [
-  { id: 'first-quest', name: 'First Quest', description: 'Complete your first challenge.', threshold: 1 },
-  { id: 'quiz-master', name: 'Quiz Master', description: 'Complete 5 challenges.', threshold: 5 },
-  { id: 'kindness-hero', name: 'Kindness Hero', description: 'Complete 20 kindness missions.', category: 'kindness', threshold: 20 },
-  { id: 'home-hero', name: 'Home Hero', description: 'Complete 30 household challenges.', category: 'home', threshold: 30 },
-  { id: 'math-master', name: 'Math Master', description: 'Complete 25 Math challenges.', category: 'math', threshold: 25 },
-  { id: 'quest-champion', name: 'Quest Champion', description: 'Complete 50 challenges total.', threshold: 50 },
+  { id: 'first-quest', icon: '🎉', name: 'First Quest', description: 'Complete your first challenge.', threshold: 1 },
+  { id: 'quiz-master', icon: '🧠', name: 'Quiz Master', description: 'Finish 5 quizzes.', rule: 'quizzes', threshold: 5 },
+  { id: 'perfect-quiz', icon: '💯', name: 'Perfect Score', description: 'Get every question right on the first try in a quiz.', rule: 'perfect', threshold: 1 },
+  { id: 'perfect-10', icon: '🎯', name: 'Sharpshooter', description: 'Get 10 perfect quizzes.', rule: 'perfect', threshold: 10 },
+  { id: 'level-up', icon: '🚀', name: 'Level Up', description: 'Go up a level in a quiz.', rule: 'level', threshold: 1 },
+  { id: 'level-up-2', icon: '🛸', name: 'Sky High', description: 'Go up two levels in one subject.', rule: 'level', threshold: 2 },
+  { id: 'streak-7', icon: '🔥', name: 'Week on Fire', description: 'Reach a 7-day streak.', rule: 'streak', threshold: 7 },
+  { id: 'streak-14', icon: '☄️', name: 'Unstoppable', description: 'Reach a 14-day streak.', rule: 'streak', threshold: 14 },
+  { id: 'streak-30', icon: '🌋', name: 'Month Legend', description: 'Reach a 30-day streak.', rule: 'streak', threshold: 30 },
+  { id: 'kindness-hero', icon: '💖', name: 'Kindness Hero', description: 'Complete 20 kindness missions.', category: 'kindness', threshold: 20 },
+  { id: 'home-hero', icon: '🏠', name: 'Home Hero', description: 'Complete 30 household challenges.', category: 'home', threshold: 30 },
+  { id: 'home-legend', icon: '🏰', name: 'Home Legend', description: 'Complete 75 household challenges.', category: 'home', threshold: 75 },
+  { id: 'math-master', icon: '🧮', name: 'Math Master', description: 'Complete 25 Math challenges.', category: 'math', threshold: 25 },
+  { id: 'math-genius', icon: '📐', name: 'Math Genius', description: 'Complete 75 Math challenges.', category: 'math', threshold: 75 },
+  { id: 'english-star', icon: '🔤', name: 'English Star', description: 'Complete 25 English quizzes.', category: 'english', threshold: 25 },
+  { id: 'english-pro', icon: '🌍', name: 'English Pro', description: 'Complete 75 English quizzes.', category: 'english', threshold: 75 },
+  { id: 'quest-champion', icon: '🏅', name: 'Quest Champion', description: 'Complete 50 challenges total.', threshold: 50 },
+  { id: 'quest-100', icon: '🥉', name: 'Bronze Hundred', description: 'Complete 100 challenges total.', threshold: 100 },
+  { id: 'quest-250', icon: '🥈', name: 'Silver Adventurer', description: 'Complete 250 challenges total.', threshold: 250 },
+  { id: 'quest-500', icon: '🥇', name: 'Golden Legend', description: 'Complete 500 challenges total.', threshold: 500 },
 ];

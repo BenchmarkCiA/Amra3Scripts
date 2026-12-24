@@ -59,7 +59,7 @@ type Rule = { re: RegExp; build: (m: RegExpMatchArray) => string };
 // Left-to-right isolate (LRI … PDI): keeps a math expression in reading
 // order when it sits inside Hebrew text. Without it the bidi algorithm moves
 // the trailing "= ?" to the far side and the child sees "? = 2x + 20 = 26".
-const ltr = (expr: string) => `\u2066${expr}\u2069`;
+export const ltr = (expr: string) => `\u2066${expr}\u2069`;
 
 const RULES: Rule[] = [
   // "🍎 🍎 🍎 \nHow many apples?"

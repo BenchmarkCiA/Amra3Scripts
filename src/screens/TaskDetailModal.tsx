@@ -5,6 +5,8 @@ import { CATEGORY_COLOR, computeReward, isHelpingOthers } from '../lib/scoring';
 import { categoryLabel, localizeChallengeText, t } from '../lib/i18n';
 import { factSubjects, randomFact } from '../data/facts';
 import { getDailyQuestions } from '../lib/dailyQuiz';
+import { buildDailyQuiz, type DailyQuiz } from '../lib/quizEngine';
+import { todaysVariant, variantTitle } from '../lib/taskVariants';
 import { translateQuizQuestion } from '../lib/translateQuiz';
 import { hashString, mulberry32, seededShuffle } from '../lib/seededRandom';
 import { bigIconPool } from '../data/iconPools';
@@ -28,10 +30,18 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
   // A different 10-question subset of the challenge's full pool each day,
   // stable for the whole day, cycling through the whole pool with no
   // repeats before reshuffling — see lib/dailyQuiz.ts.
-  const dailyQuestions = useMemo(
-    () => (challenge.quiz ? getDailyQuestions(challenge.quiz, challenge.id, todayISO()) : []),
-    [challenge.quiz, challenge.id],
+  // Math/English/picture quizzes come from the quiz engine instead: fresh
+  // questions at this child's level. Fixed when the task opens, so nothing
+  // that syncs in meanwhile can swap questions mid-quiz.
+  const child = state.children.find((c) => c.id === childId)!;
+  const [quiz] = useState<DailyQuiz>(
+    () =>
+      buildDailyQuiz({ child, challenge, completions: state.completions, lang, dateISO: todayISO() }) ?? {
+        questions: challenge.quiz ? getDailyQuestions(challenge.quiz, challenge.id, todayISO()) : [],
+      },
   );
+  const dailyQuestions = quiz.questions;
+  const variant = todaysVariant(challenge, child, lang, todayISO());
 
   // One submission per modal: guards a double tap on "done"/"got it" during
   // the 1.3s confirmation before the modal closes.
@@ -55,7 +65,7 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
   function handleQuizFinish(correctCount: number, totalQuestions: number, details: QuizAnswerDetail[]) {
     if (submittedRef.current) return;
     submittedRef.current = true;
-    dispatch({ type: 'COMPLETE_QUIZ', childId, challengeId: challenge.id, correctCount, totalQuestions, details });
+    dispatch({ type: 'COMPLETE_QUIZ', childId, challengeId: challenge.id, correctCount, totalQuestions, details, level: quiz.level });
   }
 
   // Games and quizzes hold progress that a stray tap outside the card would
@@ -76,8 +86,8 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
         <span className="quest-tag" style={{ background: CATEGORY_COLOR[challenge.category] }}>
           {categoryLabel(lang, challenge.category).toUpperCase()}
         </span>
-        <div className="modal-title">{localized.title}</div>
-        <div className="modal-desc">{localized.description}</div>
+        <div className="modal-title">{variant ? variantTitle(challenge, lang) : localized.title}</div>
+        <div className="modal-desc">{variant ?? localized.description}</div>
 
         {reward.bonusApplied && (
           <div className="reward-preview">
@@ -100,6 +110,7 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
         {!finished && challenge.kind === 'quiz' && dailyQuestions.length > 0 && (
           <QuizBody
             questions={dailyQuestions}
+            level={quiz.level}
             category={challenge.category}
             reward={reward}
             lang={lang}
@@ -163,7 +174,7 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
               <button
                 className="btn btn-primary"
                 disabled={helpingOthers && !note.trim()}
-                onClick={() => handleMarkComplete(helpingOthers ? note.trim() : undefined)}
+                onClick={() => handleMarkComplete(helpingOthers ? note.trim() : variant)}
               >
                 {t(lang, 'markComplete')} · +{reward.stars} ⭐
               </button>
@@ -176,6 +187,7 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
 
 function QuizBody({
   questions,
+  level,
   category,
   reward,
   lang,
@@ -183,6 +195,7 @@ function QuizBody({
   onAllDone,
 }: {
   questions: QuizQuestion[];
+  level?: number;
   category: Challenge['category'];
   reward: { stars: number; xp: number };
   lang: Parameters<typeof t>[0];
@@ -222,6 +235,7 @@ function QuizBody({
       question: q.question,
       correctAnswer: q.choices[q.correctIndex],
       correct: correctFlags[i],
+      ...(q.key ? { key: q.key } : {}),
     }));
     onFinish(correctCount, questions.length, details);
     const timer = setTimeout(onAllDone, 1600);
@@ -264,7 +278,7 @@ function QuizBody({
     );
   }
 
-  const displayedQuestion = translateQuizQuestion(lang, category, question.question);
+  const displayedQuestion = question.key ? question.question : translateQuizQuestion(lang, category, question.question);
   // Digits/operators/emoji have "weak"/"neutral" Unicode bidi direction, so
   // inside an RTL page (Hebrew mode) a plain equation like "5 + 3 = ?" can
   // get visually reordered by the browser's bidi algorithm — the "+" or the
@@ -278,6 +292,7 @@ function QuizBody({
     <div>
       <div className="quest-reward" style={{ marginBottom: 6 }}>
         {t(lang, 'questionOf')} {index + 1} {t(lang, 'of')} {questions.length}
+        {level !== undefined && ` · ${t(lang, 'levelWord')} ${level}`}
       </div>
       <div
         className="modal-desc"
@@ -288,15 +303,15 @@ function QuizBody({
       </div>
       {question.choices.map((choice, i) => (
         <button key={i} className="choice-btn" onClick={() => handleChoice(i)} disabled={feedback === 'right'}>
-          {choice}
+          <span dir="auto">{choice}</span>
         </button>
       ))}
       {feedback === 'right' && (
         <>
           <div className="feedback-msg right">{t(lang, 'correct')}</div>
           {question.exampleSentence && (
-            <div className="reward-preview" style={{ marginTop: 8 }}>
-              {t(lang, 'example')}: {question.exampleSentence}
+            <div className="reward-preview" style={{ marginTop: 8, whiteSpace: 'pre-line' }}>
+              {t(lang, 'example')}: <span dir="ltr">{question.exampleSentence}</span>
             </div>
           )}
           {waitsForNext && (

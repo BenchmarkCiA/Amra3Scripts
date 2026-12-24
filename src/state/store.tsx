@@ -9,6 +9,7 @@ import type {
   EggDef,
   Language,
   QuizAnswerDetail,
+  QuizSubject,
   Reward,
   RewardRedemption,
   ScoringConfig,
@@ -20,6 +21,7 @@ import { defaultBadges, defaultChallenges, defaultChildren, defaultRewards } fro
 import { characterItems as defaultCharacterItems, eggDefs as defaultEggDefs, starterFamilyByChildId } from '../data/characters';
 import { computeReward, defaultScoringConfig } from '../lib/scoring';
 import { makeId, todayISO } from '../lib/id';
+import { sameSlot } from '../lib/selectors';
 import { bumpStreak, initialStreak } from '../lib/streak';
 import { isSupabaseConfigured } from '../lib/supabaseClient';
 import { fetchAppState, syncActionToSupabase } from '../lib/supabaseSync';
@@ -100,7 +102,7 @@ function loadInitialState(): AppState {
 }
 
 export type Action =
-  | { type: 'COMPLETE_QUIZ'; childId: string; challengeId: string; correctCount: number; totalQuestions: number; details: QuizAnswerDetail[]; completionId?: string }
+  | { type: 'COMPLETE_QUIZ'; childId: string; challengeId: string; correctCount: number; totalQuestions: number; details: QuizAnswerDetail[]; level?: number; completionId?: string }
   | { type: 'COMPLETE_TASK'; childId: string; challengeId: string; note?: string; completionId?: string } // draw / selfreport / discovery
   | { type: 'RESOLVE_APPROVAL'; completionId: string; approve: boolean }
   | { type: 'UNDO_COMPLETION'; completionId: string }
@@ -117,6 +119,7 @@ export type Action =
   | { type: 'SET_PARENT_PIN'; pin: string }
   | { type: 'SET_LANGUAGE'; language: Language }
   | { type: 'UPDATE_CHILD_NAME'; childId: string; name: string }
+  | { type: 'SET_QUIZ_LEVEL'; childId: string; subject: QuizSubject; level: number; since: string }
   | { type: 'ADJUST_STARS'; childId: string; amount: number; xpAmount?: number; reason: string }
   | { type: 'SET_BALANCE'; childId: string; stars: number; xp: number; reason: string }
   | { type: 'UNLOCK_ITEM'; childId: string; itemId: string }
@@ -166,8 +169,10 @@ function maybeBumpStreak(state: AppState, childId: string, date: string): Record
 // One live completion per child/challenge/day: a rejected attempt can be
 // redone, anything else (done or waiting for approval) blocks a repeat.
 // Guards double taps and a second device that hasn't refreshed yet.
-function hasLiveCompletion(state: AppState, childId: string, challengeId: string, date: string): boolean {
-  return state.completions.some((c) => c.childId === childId && c.challengeId === challengeId && c.date === date && c.status !== 'rejected');
+function hasLiveCompletion(state: AppState, childId: string, challenge: Challenge, date: string): boolean {
+  return state.completions.some(
+    (c) => c.childId === childId && c.challengeId === challenge.id && sameSlot(challenge, c.date, date) && c.status !== 'rejected',
+  );
 }
 
 export function reducer(state: AppState, action: Action): AppState {
@@ -176,7 +181,7 @@ export function reducer(state: AppState, action: Action): AppState {
       const challenge = state.challenges.find((c) => c.id === action.challengeId);
       if (!challenge) return state;
       const date = todayISO();
-      if (hasLiveCompletion(state, action.childId, challenge.id, date)) return state;
+      if (hasLiveCompletion(state, action.childId, challenge, date)) return state;
       const reward = computeReward(state.scoringConfig, challenge.difficulty, challenge.category);
       const completion: ChallengeCompletion = {
         id: action.completionId ?? makeId(),
@@ -186,7 +191,7 @@ export function reducer(state: AppState, action: Action): AppState {
         status: 'completed',
         starsEarned: reward.stars,
         xpEarned: reward.xp,
-        score: { correct: action.correctCount, total: action.totalQuestions, details: action.details },
+        score: { correct: action.correctCount, total: action.totalQuestions, details: action.details, ...(action.level ? { level: action.level } : {}) },
         completedAt: new Date().toISOString(),
       };
       const credited = creditChild(state, action.childId, reward.stars, reward.xp, `Challenge: ${challenge.title}`, challenge.id);
@@ -198,7 +203,7 @@ export function reducer(state: AppState, action: Action): AppState {
       const challenge = state.challenges.find((c) => c.id === action.challengeId);
       if (!challenge) return state;
       const date = todayISO();
-      if (hasLiveCompletion(state, action.childId, challenge.id, date)) return state;
+      if (hasLiveCompletion(state, action.childId, challenge, date)) return state;
       const reward = computeReward(state.scoringConfig, challenge.difficulty, challenge.category);
       if (challenge.requiresApproval) {
         const completion: ChallengeCompletion = {
@@ -331,6 +336,13 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, language: action.language };
     case 'UPDATE_CHILD_NAME':
       return { ...state, children: state.children.map((c) => (c.id === action.childId ? { ...c, name: action.name } : c)) };
+    case 'SET_QUIZ_LEVEL':
+      return {
+        ...state,
+        children: state.children.map((c) =>
+          c.id === action.childId ? { ...c, quizLevels: { ...c.quizLevels, [action.subject]: { level: action.level, since: action.since } } } : c,
+        ),
+      };
     case 'ADJUST_STARS': {
       const credited = creditChild(state, action.childId, action.amount, action.xpAmount ?? 0, action.reason, 'manual');
       return { ...state, ...credited };

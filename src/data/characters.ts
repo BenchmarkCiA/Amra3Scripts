@@ -28,6 +28,20 @@ export const characterItems: DigitalItem[] = [
   { id: 'soccer-player', key: 'soccer-player', name: 'Soccer Player', nameHe: 'שחקן כדורגל', emoji: '⚽👟', familyId: 'soccer-player', stageOrder: 0, xpRequirement: 350, minAge: 10, maxAge: 99, unlockType: 'xp', active: true },
   { id: 'soccer-champion', key: 'soccer-champion', name: 'Soccer Champion', nameHe: 'אלוף כדורגל', emoji: '🏆⚽', familyId: 'soccer-champion', stageOrder: 0, xpRequirement: 1600, minAge: 10, maxAge: 99, unlockType: 'xp', active: true },
 
+  // Long-term goals, so lifetime XP keeps opening something new
+  { id: 'mermaid', key: 'mermaid', name: 'Mermaid', nameHe: 'בת ים', emoji: '🧜‍♀️', familyId: 'mermaid', stageOrder: 0, xpRequirement: 2200, minAge: 3, maxAge: 12, unlockType: 'xp', active: true },
+  { id: 'skater', key: 'skater', name: 'Skater', nameHe: 'גולש סקייטבורד', emoji: '🛹', familyId: 'skater', stageOrder: 0, xpRequirement: 3500, minAge: 10, maxAge: 99, unlockType: 'xp', active: true },
+  { id: 'goalkeeper', key: 'goalkeeper', name: 'Goalkeeper', nameHe: 'שוער', emoji: '🧤⚽', familyId: 'goalkeeper', stageOrder: 0, xpRequirement: 4000, minAge: 10, maxAge: 99, unlockType: 'xp', active: true },
+  { id: 'ninja', key: 'ninja', name: 'Ninja', nameHe: 'נינג׳ה', emoji: '🥷', familyId: 'ninja', stageOrder: 0, xpRequirement: 4500, minAge: 4, maxAge: 99, unlockType: 'xp', active: true },
+  { id: 'gamer', key: 'gamer', name: 'Pro Gamer', nameHe: 'גיימר מקצועי', emoji: '🎮', familyId: 'gamer', stageOrder: 0, xpRequirement: 5500, minAge: 8, maxAge: 99, unlockType: 'xp', active: true },
+  { id: 'top-scorer', key: 'top-scorer', name: 'Top Scorer', nameHe: 'מלך השערים', emoji: '🥇⚽', familyId: 'top-scorer', stageOrder: 0, xpRequirement: 7000, minAge: 10, maxAge: 99, unlockType: 'xp', active: true },
+  { id: 'superhero', key: 'superhero', name: 'Superhero', nameHe: 'גיבור־על', emoji: '🦸', familyId: 'superhero', stageOrder: 0, xpRequirement: 10000, minAge: 4, maxAge: 99, unlockType: 'xp', active: true },
+  { id: 'phoenix', key: 'phoenix', name: 'Phoenix', nameHe: 'עוף החול', emoji: '🔥🐦', familyId: 'phoenix', stageOrder: 0, xpRequirement: 12000, minAge: 4, maxAge: 99, unlockType: 'xp', active: true },
+  { id: 'genie', key: 'genie', name: 'Genie', nameHe: 'ג׳יני', emoji: '🧞', familyId: 'genie', stageOrder: 0, xpRequirement: 14500, minAge: 4, maxAge: 99, unlockType: 'xp', active: true },
+  { id: 'snow-queen', key: 'snow-queen', name: 'Snow Queen', nameHe: 'מלכת השלג', emoji: '❄️👸', familyId: 'snow-queen', stageOrder: 0, xpRequirement: 17500, minAge: 3, maxAge: 99, unlockType: 'xp', active: true },
+  { id: 'lion-king', key: 'lion-king', name: 'Royal Lion', nameHe: 'האריה המלכותי', emoji: '👑🦁', familyId: 'lion-king', stageOrder: 0, xpRequirement: 21000, minAge: 4, maxAge: 99, unlockType: 'xp', active: true },
+  { id: 'galaxy', key: 'galaxy', name: 'Galaxy Guardian', nameHe: 'שומר הגלקסיה', emoji: '🌌🛡️', familyId: 'galaxy', stageOrder: 0, xpRequirement: 30000, minAge: 6, maxAge: 99, unlockType: 'xp', active: true },
+
   // Egg-exclusive families — stage 0 can ONLY be obtained by hatching the
   // matching egg (unlockType 'egg'), never shown as directly XP-purchasable.
   // Later stages are plain lifetime-XP thresholds, same mechanism as above.

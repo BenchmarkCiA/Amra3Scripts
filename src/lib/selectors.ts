@@ -6,8 +6,22 @@ export function isChallengeScheduledToday(challenge: Challenge, dateISO: string,
   if (!challenge.active) return false;
   if (challenge.recurrence === 'daily') return true;
   if (challenge.recurrence === 'once') return challenge.dueDate === dateISO;
-  if (challenge.recurrence === 'weekly') return challenge.weekday === weekday;
+  if (challenge.recurrence === 'weekly') return challenge.weekday === undefined || challenge.weekday === weekday;
   return false;
+}
+
+// Sunday of the week this date belongs to.
+function weekStart(dateISO: string): string {
+  const d = new Date(`${dateISO}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+  return d.toISOString().slice(0, 10);
+}
+
+// Whether a completion on `completionDate` counts for the challenge's slot on
+// `dateISO`: the same day, or the same week for an any-day weekly challenge.
+export function sameSlot(challenge: Challenge, completionDate: string, dateISO: string): boolean {
+  if (challenge.recurrence === 'weekly' && challenge.weekday === undefined) return weekStart(completionDate) === weekStart(dateISO);
+  return completionDate === dateISO;
 }
 
 export interface TodayItem {
@@ -25,7 +39,7 @@ export function getTodayItemsForChild(state: AppState, childId: string, dateISO:
   const weekday = new Date(dateISO + 'T00:00:00Z').getUTCDay();
   const scheduled = state.challenges.filter((c) => c.assignedTo.includes(childId) && isChallengeScheduledToday(c, dateISO, weekday));
   return scheduled.map((challenge) => {
-    const sameDay = state.completions.filter((c) => c.challengeId === challenge.id && c.childId === childId && c.date === dateISO);
+    const sameDay = state.completions.filter((c) => c.challengeId === challenge.id && c.childId === childId && sameSlot(challenge, c.date, dateISO));
     // A live attempt (done or waiting for approval) wins over an earlier
     // rejected one, so a redo after rejection shows as done instead of the
     // task staying open for unlimited resubmissions.
