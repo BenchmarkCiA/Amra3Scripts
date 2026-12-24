@@ -1,4 +1,4 @@
-// A different little mission every day for Yuval's three "do something" slots,
+// A different little mission every day for the youngest child's three "do something" slots,
 // instead of the same fixed one. Hebrew | English.
 const lines = (s: string) => s.trim().split('\n').map((l) => {
   const [he, en] = l.split('|');

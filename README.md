@@ -575,7 +575,6 @@ weren't part of this pass:
   rest of the app's selfreport challenges.
 - Non-Reader Mode audio/icon-only presentation for Mia (PRD §6) — the age-appropriate
   seed content is there, but there's no text-to-speech or icon-only input yet.
-- Adaptive difficulty (PRD §31) — difficulty is currently parent-set per challenge.
 - Digital Shop / cosmetics (PRD §18) and Level-up celebration moments (PRD §17) — XP
   and an age-normalized level curve are tracked (`src/lib/scoring.ts`) but not yet
   surfaced in the UI.
