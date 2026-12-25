@@ -1,16 +1,16 @@
 export const dynamic = "force-dynamic"
 
 import Link from "next/link"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { desc, ne } from "drizzle-orm"
+import { requireAdminPage } from "@/lib/auth/session"
+import { db } from "@/lib/db"
+import { orders } from "@/lib/db/schema"
 import { formatPrice } from "@/lib/utils/currency"
 
 export default async function AdminOrdersPage() {
-  const supabase = createAdminClient()
-  const { data: orders } = await supabase
-    .from("orders")
-    .select("id, order_number, customer_email, status, fulfillment_status, customer_status, total, currency, created_at")
-    .neq("status", "pending")
-    .order("created_at", { ascending: false })
+  await requireAdminPage("/admin/orders")
+  // Pending = unfinished checkout
+  const orderList = await db.select().from(orders).where(ne(orders.status, "pending")).orderBy(desc(orders.created_at))
 
   return (
     <div>
@@ -30,7 +30,7 @@ export default async function AdminOrdersPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {orders?.map((order) => (
+            {orderList.map((order) => (
               <tr key={order.id} className="hover:bg-muted/30 transition-colors">
                 <td className="px-6 py-4 font-mono font-medium">{order.order_number}</td>
                 <td className="px-6 py-4 text-muted-foreground">{order.customer_email}</td>
@@ -73,7 +73,7 @@ export default async function AdminOrdersPage() {
                 </td>
               </tr>
             ))}
-            {!orders?.length && (
+            {!orderList.length && (
               <tr>
                 <td colSpan={7} className="px-6 py-12 text-center text-muted-foreground">
                   No orders yet

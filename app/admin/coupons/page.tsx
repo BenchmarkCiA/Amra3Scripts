@@ -1,7 +1,8 @@
-import { redirect } from "next/navigation"
 import Link from "next/link"
-import { createClient } from "@/lib/supabase/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { desc } from "drizzle-orm"
+import { requireAdminPage } from "@/lib/auth/session"
+import { db } from "@/lib/db"
+import { coupons } from "@/lib/db/schema"
 import AdminRowActions from "@/components/admin/AdminRowActions"
 
 export const dynamic = "force-dynamic"
@@ -19,15 +20,8 @@ function couponStatus(c: {
 }
 
 export default async function CouponsPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (user?.email !== process.env.ADMIN_EMAIL) redirect("/admin")
-
-  const admin = createAdminClient()
-  const { data: coupons } = await admin
-    .from("coupons")
-    .select("*")
-    .order("created_at", { ascending: false })
+  await requireAdminPage("/admin/coupons")
+  const couponList = await db.select().from(coupons).orderBy(desc(coupons.created_at))
 
   return (
     <div className="p-8">
@@ -41,7 +35,7 @@ export default async function CouponsPage() {
         </Link>
       </div>
 
-      {!coupons?.length ? (
+      {!couponList.length ? (
         <p className="text-muted-foreground">No coupons yet. Create your first one!</p>
       ) : (
         <div className="overflow-x-auto">
@@ -57,7 +51,7 @@ export default async function CouponsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {coupons.map((c) => {
+              {couponList.map((c) => {
                 const status = couponStatus(c)
                 return (
                   <tr key={c.id} className="bg-card hover:bg-muted/30 transition-colors">

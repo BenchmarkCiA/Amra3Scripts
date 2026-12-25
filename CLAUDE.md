@@ -1,13 +1,13 @@
 # OTZMA (עוצמה) – הנחיות לפרויקט
 
-חנות מרובת מדינות: Next.js 16, Supabase, Stripe, Printify, Vercel. המשתמש כותב בעברית, אז עונים בעברית.
+חנות מרובת מדינות: Next.js 16, Neon Postgres (Drizzle), Better Auth, Vercel Blob, Stripe, Printify, Vercel. המשתמש כותב בעברית, אז עונים בעברית.
 
 ## לפני כל התקדמות: לקרוא את PROGRESS.md
 
 @PROGRESS.md
 
 - אם התוכן לא נטען למעלה, לפתוח את `PROGRESS.md` ולקרוא אותו לפני כל פעולה.
-- להשוות אותו ל-`git log` ולמצב בפועל (Vercel, Supabase). אם יש סתירה, המצב בפועל קובע, ומתקנים את הקובץ.
+- להשוות אותו ל-`git log` ולמצב בפועל (Vercel, Neon). אם יש סתירה, המצב בפועל קובע, ומתקנים את הקובץ.
 
 ## עדכון PROGRESS.md: אוטומטי, בלי לחכות לבקשה
 
@@ -27,7 +27,9 @@
 
 - **לא לגעת ב-MarketPulse בשום צורה** (פרויקט Vercel `prj_raPARIEK1SPLIz5ohbS744zNJuBc`).
 - לא לגעת בענף `claude/parent-challenges-scoring-gx46m1`. זו אפליקציה אחרת (family-quest) באותו ריפו.
-- לא להשהות, להפעיל או למחוק פרויקטים ב-Supabase בלי אישור מהמשתמש.
+- החנות לא משתמשת יותר ב-Supabase. לא לגעת בפרויקטים שם (להשהות, להפעיל או למחוק) בלי אישור מהמשתמש.
+- המסד נגיש מהשרת בלבד. כל עמוד ניהול קורא ל-`requireAdminPage()`, וכל נתיב ניהול ל-`requireAdmin()`. מנהל נקבע לפי `users.role`, לא לפי אימייל.
+- שינוי סכמה: לערוך את `lib/db/schema.ts`, להריץ `npm run db:generate`, ולהחיל עם `npm run db:migrate`.
 - לא לקדם ל-Production בלי אישור מהמשתמש.
 - הלוגיקה של middleware נמצאת ב-`proxy.ts`. קובץ `middleware.ts` נוסף שובר את הבנייה.
 
@@ -37,6 +39,7 @@
 npm ci                # אם node_modules חסר
 npx tsc --noEmit
 npx vitest run
+TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/otzma_test npm run test:db   # Postgres מקומי; מוחק ובונה מחדש את המסד הזה
 npx next build        # דורש משתני סביבה; ערכי דמה מספיקים לבנייה
 npx eslint .          # יש שגיאות ידועות, ראו PROGRESS.md; לא להוסיף חדשות
 ```

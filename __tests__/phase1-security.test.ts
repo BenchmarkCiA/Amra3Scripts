@@ -42,14 +42,18 @@ describe("evaluateCoupon", () => {
 })
 
 describe("parseRequestedItems (price tampering)", () => {
+  const ids = { product_id: "11111111-1111-4111-8111-111111111111", variant_id: "22222222-2222-4222-8222-222222222222" }
   it("drops client-supplied price/title fields", () => {
-    const [item] = parseRequestedItems([{ product_id: "p", variant_id: "v", quantity: 1, price: 0.01, title: "x" }])
-    expect(item).toEqual({ product_id: "p", variant_id: "v", quantity: 1, customText: undefined })
+    const [item] = parseRequestedItems([{ ...ids, quantity: 1, price: 0.01, title: "x" }])
+    expect(item).toEqual({ ...ids, quantity: 1, customText: undefined })
   })
   it("rejects bad quantities", () => {
     for (const quantity of [0, -1, 1.5, 21, "abc"]) {
-      expect(() => parseRequestedItems([{ product_id: "p", variant_id: "v", quantity }])).toThrow(PricingError)
+      expect(() => parseRequestedItems([{ ...ids, quantity }])).toThrow("Quantity must be")
     }
+  })
+  it("rejects malformed ids", () => {
+    expect(() => parseRequestedItems([{ ...ids, variant_id: "x", quantity: 1 }])).toThrow(PricingError)
   })
   it("rejects empty carts", () => {
     expect(() => parseRequestedItems([])).toThrow(PricingError)

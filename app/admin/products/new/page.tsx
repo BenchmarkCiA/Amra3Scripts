@@ -1,18 +1,20 @@
+export const dynamic = "force-dynamic"
+
 import ProductForm from "@/components/admin/ProductForm"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { asc, eq } from "drizzle-orm"
+import { requireAdminPage } from "@/lib/auth/session"
+import { db } from "@/lib/db"
+import { categories } from "@/lib/db/schema"
 
 export default async function NewProductPage() {
-  const supabase = createAdminClient()
-  const { data: categories } = await supabase
-    .from("categories")
-    .select("id, name")
-    .eq("is_active", true)
-    .order("name")
+  await requireAdminPage("/admin/products/new")
+  const categoryList = await db.select({ id: categories.id, name: categories.name }).from(categories)
+    .where(eq(categories.is_active, true)).orderBy(asc(categories.name))
 
   return (
     <div className="max-w-3xl">
       <h1 className="text-2xl font-bold mb-8">Add Product</h1>
-      <ProductForm categories={categories ?? []} />
+      <ProductForm categories={categoryList} />
     </div>
   )
 }

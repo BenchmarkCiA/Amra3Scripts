@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { requireAdmin } from "@/lib/auth/requireAdmin"
+import { db } from "@/lib/db"
+import { country_settings } from "@/lib/db/schema"
 import { isValidCountry } from "@/lib/countries"
 
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ code: string }> }
 ) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user || user.email !== process.env.ADMIN_EMAIL) {
+  if (!(await requireAdmin())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -24,17 +23,10 @@ export async function PATCH(
       seo?: Record<string, string>
     }
 
-    const admin = createAdminClient()
-    const { error } = await admin
-      .from("country_settings")
-      .update({
-        content: body.content ?? {},
-        seo: body.seo ?? {},
-        updated_at: new Date().toISOString(),
-      })
-      .eq("country_code", code)
-
-    if (error) throw error
+    const values = { content: body.content ?? {}, seo: body.seo ?? {} }
+    await db.insert(country_settings)
+      .values({ country_code: code, ...values })
+      .onConflictDoUpdate({ target: country_settings.country_code, set: values })
     return NextResponse.json({ ok: true })
   } catch (err) {
     console.error("Country settings update error:", err)

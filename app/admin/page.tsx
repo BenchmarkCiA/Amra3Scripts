@@ -1,33 +1,32 @@
 export const dynamic = "force-dynamic"
 
-import { createAdminClient } from "@/lib/supabase/admin"
+import { and, desc, eq, gte, inArray, ne } from "drizzle-orm"
+import { requireAdminPage } from "@/lib/auth/session"
+import { db } from "@/lib/db"
+import { orders, products } from "@/lib/db/schema"
 import { formatPrice } from "@/lib/utils/currency"
 
 export default async function AdminDashboard() {
-  const supabase = createAdminClient()
+  await requireAdminPage()
 
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString()
-  const PAID = ["paid", "processing", "shipped", "delivered"]
-  const [
-    { count: productCount },
-    { count: orderCount },
-    { data: recentOrders },
-    { data: paidLast30 },
-  ] = await Promise.all([
-    supabase.from("products").select("*", { count: "exact", head: true }).eq("status", "active"),
-    supabase.from("orders").select("*", { count: "exact", head: true }).neq("status", "pending"),
-    supabase.from("orders").select("*").neq("status", "pending").order("created_at", { ascending: false }).limit(5),
-    supabase.from("orders").select("total, currency").in("status", PAID).gte("created_at", since),
+  const placed = ne(orders.status, "pending")
+  const [productCount, orderCount, recentOrders, paidLast30] = await Promise.all([
+    db.$count(products, eq(products.status, "active")),
+    db.$count(orders, placed),
+    db.select().from(orders).where(placed).orderBy(desc(orders.created_at)).limit(5),
+    db.select({ total: orders.total, currency: orders.currency }).from(orders)
+      .where(and(inArray(orders.status, ["paid", "processing", "shipped", "delivered"]), gte(orders.created_at, since))),
   ])
 
   // Revenue in USD-only orders for now; other currencies are listed separately once multi-currency lands
-  const revenue = (paidLast30 ?? [])
-    .filter((o) => (o.currency ?? "USD") === "USD")
-    .reduce((sum, o) => sum + Number(o.total ?? 0), 0)
+  const revenue = paidLast30
+    .filter((o) => o.currency === "USD")
+    .reduce((sum, o) => sum + o.total, 0)
 
   const stats = [
-    { label: "Active Products", value: productCount ?? 0 },
-    { label: "Total Orders", value: orderCount ?? 0 },
+    { label: "Active Products", value: productCount },
+    { label: "Total Orders", value: orderCount },
     { label: "Revenue (30 days)", value: formatPrice(revenue, "USD") },
   ]
 

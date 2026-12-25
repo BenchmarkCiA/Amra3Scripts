@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react"
 import { usePathname } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
+import { authClient } from "@/lib/auth/client"
 import { MessageCircle, X, ChevronLeft, Send, Package, HelpCircle, Mail, Loader2 } from "lucide-react"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -66,14 +66,10 @@ export default function ChatWidget() {
 
   useEffect(() => {
     if (isAdmin) return
-    const supabase = createClient()
-    supabase.auth.getUser().then(({ data }) => {
-      if (data.user) {
-        setUser({
-          id: data.user.id,
-          email: data.user.email ?? "",
-          name: data.user.user_metadata?.full_name?.split(" ")[0] ?? data.user.email?.split("@")[0] ?? "there",
-        })
+    authClient.getSession().then(({ data }) => {
+      if (data?.user) {
+        const { id, email, name } = data.user
+        setUser({ id, email, name: name.trim().split(" ")[0] || email.split("@")[0] })
       }
     })
   }, [isAdmin])

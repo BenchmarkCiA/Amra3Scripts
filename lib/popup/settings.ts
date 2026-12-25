@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js"
+import { getSetting } from "@/lib/db/settings"
 import { safeHref } from "@/lib/utils/safeUrl"
 
 export const POPUP_KEYS = [
@@ -38,7 +38,7 @@ export function sanitizePopupSettings(body: Record<string, unknown>) {
   return out
 }
 
-export async function getPopupCoupon(supabase: SupabaseClient): Promise<string> {
-  const { data } = await supabase.from("site_settings").select("value").eq("key", "popup_coupon").maybeSingle()
-  return (data?.value as { code?: string } | null)?.code ?? ""
+/** Stored apart from popup_settings because those are sent to every visitor. */
+export async function getPopupCoupon(): Promise<string> {
+  return (await getSetting<{ code?: string }>("popup_coupon"))?.code ?? ""
 }

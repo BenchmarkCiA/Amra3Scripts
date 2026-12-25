@@ -7,8 +7,8 @@ interface Category {
   id?: string
   name?: string
   slug?: string
-  description?: string
-  image_url?: string
+  description?: string | null
+  image_url?: string | null
   position?: number
   is_active?: boolean
 }

@@ -81,7 +81,7 @@ export default function CountryImageCard({ country, currentUrl }: Props) {
           <div className="flex flex-col items-center gap-2 text-muted-foreground p-6 text-center">
             <Upload className="w-8 h-8" />
             <span className="text-sm font-medium">Click to upload</span>
-            <span className="text-xs">JPG, WebP · 1200×800 px (3:2) · max 2 MB</span>
+            <span className="text-xs">JPG, WebP · 1200×800 px (3:2) · max 4 MB</span>
           </div>
         )}
         {uploading && (

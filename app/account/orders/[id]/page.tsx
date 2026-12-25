@@ -3,8 +3,8 @@ export const dynamic = "force-dynamic"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import { ChevronLeft } from "lucide-react"
-import { createClient } from "@/lib/supabase/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { requireUserPage } from "@/lib/auth/session"
+import { getCustomerOrder } from "@/lib/orders/queries"
 import { formatPrice } from "@/lib/utils/currency"
 
 const STATUS_STEPS = [
@@ -19,28 +19,11 @@ type Props = { params: Promise<{ id: string }> }
 export default async function OrderDetailPage({ params }: Props) {
   const { id } = await params
 
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  const admin = createAdminClient()
-  const { data: order } = await admin
-    .from("orders")
-    .select("*, order_items(title, variant_title, quantity, unit_price, total_price, image_url)")
-    .eq("id", id)
-    .eq("customer_id", user!.id)
-    .neq("status", "pending")
-    .single()
-
+  const user = await requireUserPage(`/account/orders/${id}`)
+  const order = await getCustomerOrder(user.id, id)
   if (!order) notFound()
 
-  const items = order.order_items as {
-    title: string
-    variant_title: string | null
-    quantity: number
-    unit_price: number
-    total_price: number
-    image_url: string | null
-  }[]
+  const items = order.order_items
 
   const currentStep = order.customer_status
     ? STATUS_STEPS.findIndex(s => s.key === order.customer_status)
@@ -109,6 +92,7 @@ export default async function OrderDetailPage({ params }: Props) {
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-sm">{item.title}</p>
                 {item.variant_title && <p className="text-xs text-muted-foreground">{item.variant_title}</p>}
+                {item.custom_text && <p className="text-xs font-medium">Personal text: {item.custom_text}</p>}
                 <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
               </div>
               <p className="font-medium text-sm">{formatPrice(item.total_price, order.currency ?? "USD")}</p>

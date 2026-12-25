@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { getUser } from "@/lib/auth/session"
+import { db } from "@/lib/db"
+import { contact_messages } from "@/lib/db/schema"
 
 export async function POST(request: NextRequest) {
   const { name, email, message } = await request.json()
@@ -15,30 +16,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Message is too long" }, { status: 400 })
   }
 
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  const admin = createAdminClient()
-
-  let customerId: string | null = null
-  if (user) {
-    const { data: customer } = await admin
-      .from("customers")
-      .select("id")
-      .eq("id", user.id)
-      .single()
-    customerId = customer?.id ?? null
-  }
-
-  const { error } = await admin.from("contact_messages").insert({
-    name: typeof name === "string" && name.trim() ? name.trim() : null,
-    // Signed-in customers can't send on behalf of another address
-    email: user?.email ?? email.trim(),
-    message: message.trim(),
-    customer_id: customerId,
-  })
-  if (error) {
-    console.error("Contact message insert failed:", error)
+  const user = await getUser()
+  try {
+    await db.insert(contact_messages).values({
+      name: typeof name === "string" && name.trim() ? name.trim() : null,
+      // Signed-in customers can't send on behalf of another address
+      email: user?.email ?? email.trim(),
+      message: message.trim(),
+      customer_id: user?.id ?? null,
+    })
+  } catch (err) {
+    console.error("Contact message insert failed:", err)
     return NextResponse.json({ error: "Could not send message" }, { status: 500 })
   }
 

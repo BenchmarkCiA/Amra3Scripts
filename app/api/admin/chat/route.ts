@@ -1,57 +1,43 @@
+import { desc, eq } from "drizzle-orm"
 import { NextRequest, NextResponse } from "next/server"
-import { createAdminClient } from "@/lib/supabase/admin"
 import { requireAdmin } from "@/lib/auth/requireAdmin"
+import { db, isUuid } from "@/lib/db"
+import { contact_messages } from "@/lib/db/schema"
+import { getSetting, setSetting } from "@/lib/db/settings"
 
 // GET: fetch messages + settings + faqs
 export async function GET() {
-  const user = await requireAdmin()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!(await requireAdmin())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
 
-  const admin = createAdminClient()
-  const [{ data: messages }, { data: settings }, { data: faqs }] = await Promise.all([
-    admin.from("contact_messages").select("*").order("created_at", { ascending: false }),
-    admin.from("site_settings").select("value").eq("key", "chat_settings").single(),
-    admin.from("site_settings").select("value").eq("key", "chat_faqs").single(),
+  const [messages, settings, faqs] = await Promise.all([
+    db.select().from(contact_messages).orderBy(desc(contact_messages.created_at)),
+    getSetting("chat_settings"),
+    getSetting("chat_faqs"),
   ])
-
-  return NextResponse.json({
-    messages: messages ?? [],
-    settings: settings?.value ?? {},
-    faqs: faqs?.value ?? [],
-  })
+  return NextResponse.json({ messages, settings: settings ?? {}, faqs: faqs ?? [] })
 }
 
 // PATCH: update settings or faqs
 export async function PATCH(request: NextRequest) {
-  const user = await requireAdmin()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-
-  const body = await request.json()
-  const admin = createAdminClient()
-
-  let error: { message: string } | null = null
-  if (body.type === "settings") {
-    ;({ error } = await admin
-      .from("site_settings")
-      .upsert({ key: "chat_settings", value: body.value }, { onConflict: "key" }))
-  } else if (body.type === "faqs") {
-    if (!Array.isArray(body.value)) {
-      return NextResponse.json({ error: "FAQs must be a list" }, { status: 400 })
-    }
-    ;({ error } = await admin
-      .from("site_settings")
-      .upsert({ key: "chat_faqs", value: body.value }, { onConflict: "key" }))
-  } else if (body.type === "mark_read") {
-    ;({ error } = await admin
-      .from("contact_messages")
-      .update({ is_read: true })
-      .eq("id", body.id))
-  } else {
-    return NextResponse.json({ error: "Unknown update type" }, { status: 400 })
+  if (!(await requireAdmin())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  if (error) {
-    console.error("Admin chat update failed:", error)
+  const body = await request.json()
+  try {
+    if (body.type === "settings" && body.value && typeof body.value === "object") {
+      await setSetting("chat_settings", body.value)
+    } else if (body.type === "faqs" && Array.isArray(body.value)) {
+      await setSetting("chat_faqs", body.value)
+    } else if (body.type === "mark_read" && isUuid(body.id)) {
+      await db.update(contact_messages).set({ is_read: true }).where(eq(contact_messages.id, body.id))
+    } else {
+      return NextResponse.json({ error: "Invalid update" }, { status: 400 })
+    }
+  } catch (err) {
+    console.error("Admin chat update failed:", err)
     return NextResponse.json({ error: "Save failed" }, { status: 500 })
   }
   return NextResponse.json({ success: true })

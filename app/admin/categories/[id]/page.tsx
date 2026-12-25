@@ -1,6 +1,8 @@
-import { redirect, notFound } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { notFound } from "next/navigation"
+import { eq } from "drizzle-orm"
+import { requireAdminPage } from "@/lib/auth/session"
+import { db, isUuid } from "@/lib/db"
+import { categories } from "@/lib/db/schema"
 import CategoryForm from "@/components/admin/CategoryForm"
 
 export const dynamic = "force-dynamic"
@@ -10,18 +12,10 @@ export default async function EditCategoryPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (user?.email !== process.env.ADMIN_EMAIL) redirect("/admin")
-
   const { id } = await params
-  const admin = createAdminClient()
-  const { data: category } = await admin
-    .from("categories")
-    .select("*")
-    .eq("id", id)
-    .single()
+  await requireAdminPage(`/admin/categories/${id}`)
 
+  const [category] = isUuid(id) ? await db.select().from(categories).where(eq(categories.id, id)) : []
   if (!category) notFound()
 
   return (

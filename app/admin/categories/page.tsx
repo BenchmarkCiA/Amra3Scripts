@@ -1,21 +1,20 @@
-import { redirect } from "next/navigation"
 import Link from "next/link"
-import { createClient } from "@/lib/supabase/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { asc, count, eq, getTableColumns } from "drizzle-orm"
+import { requireAdminPage } from "@/lib/auth/session"
+import { db } from "@/lib/db"
+import { categories, products } from "@/lib/db/schema"
 import AdminRowActions from "@/components/admin/AdminRowActions"
 
 export const dynamic = "force-dynamic"
 
 export default async function CategoriesPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (user?.email !== process.env.ADMIN_EMAIL) redirect("/admin")
-
-  const admin = createAdminClient()
-  const { data: categories } = await admin
-    .from("categories")
-    .select("*, products(count)")
-    .order("position", { ascending: true })
+  await requireAdminPage("/admin/categories")
+  const categoryList = await db
+    .select({ ...getTableColumns(categories), product_count: count(products.id) })
+    .from(categories)
+    .leftJoin(products, eq(products.category_id, categories.id))
+    .groupBy(categories.id)
+    .orderBy(asc(categories.position))
 
   return (
     <div className="p-8">
@@ -29,7 +28,7 @@ export default async function CategoriesPage() {
         </Link>
       </div>
 
-      {!categories?.length ? (
+      {!categoryList.length ? (
         <p className="text-muted-foreground">No categories yet. Create your first one!</p>
       ) : (
         <div className="overflow-x-auto">
@@ -45,12 +44,12 @@ export default async function CategoriesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {categories.map((cat) => (
+              {categoryList.map((cat) => (
                 <tr key={cat.id} className="bg-card hover:bg-muted/30 transition-colors">
                   <td className="px-4 py-3 font-medium">{cat.name}</td>
                   <td className="px-4 py-3 font-mono text-muted-foreground text-xs">{cat.slug}</td>
                   <td className="px-4 py-3 text-muted-foreground">
-                    {(cat.products as { count: number }[])?.[0]?.count ?? 0}
+                    {cat.product_count}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{cat.position}</td>
                   <td className="px-4 py-3">

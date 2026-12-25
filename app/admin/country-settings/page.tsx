@@ -1,18 +1,15 @@
 export const dynamic = "force-dynamic"
 
 import Link from "next/link"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { requireAdminPage } from "@/lib/auth/session"
+import { db } from "@/lib/db"
+import { country_settings } from "@/lib/db/schema"
 import { COUNTRIES } from "@/lib/countries"
 
 export default async function CountrySettingsPage() {
-  const supabase = createAdminClient()
-  const { data: settings } = await supabase
-    .from("country_settings")
-    .select("country_code, hero_image_url, seo, content")
-
-  const settingsMap = Object.fromEntries(
-    (settings ?? []).map((s) => [s.country_code, s])
-  )
+  await requireAdminPage("/admin/country-settings")
+  const settings = await db.select().from(country_settings)
+  const settingsMap = Object.fromEntries(settings.map((s) => [s.country_code, s]))
 
   return (
     <div>

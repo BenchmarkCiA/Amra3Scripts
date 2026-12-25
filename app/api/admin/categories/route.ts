@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { asc } from "drizzle-orm"
+import { db, isUniqueViolation } from "@/lib/db"
+import { categories } from "@/lib/db/schema"
 import { requireAdmin } from "@/lib/auth/requireAdmin"
 import { slugify, slugOrFallback } from "@/lib/utils/slug"
 
@@ -7,13 +9,7 @@ export async function GET() {
   if (!(await requireAdmin())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
-  const admin = createAdminClient()
-  const { data, error } = await admin
-    .from("categories")
-    .select("*")
-    .order("position", { ascending: true })
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data)
+  return NextResponse.json(await db.select().from(categories).orderBy(asc(categories.position)))
 }
 
 export async function POST(request: NextRequest) {
@@ -25,24 +21,21 @@ export async function POST(request: NextRequest) {
     if (typeof body.name !== "string" || !body.name.trim()) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 })
     }
-    const admin = createAdminClient()
     const slug = slugOrFallback(body.name, "category")
-    const { data, error } = await admin
-      .from("categories")
-      .insert({
-        name: body.name.trim(),
-        slug: (typeof body.slug === "string" && slugify(body.slug)) || slug,
-        description: body.description || null,
-        image_url: body.image_url || null,
-        position: body.position ?? 0,
-        is_active: body.is_active ?? true,
-      })
-      .select()
-      .single()
-    if (error) throw error
-    return NextResponse.json(data, { status: 201 })
+    const [category] = await db.insert(categories).values({
+      name: body.name.trim(),
+      slug: (typeof body.slug === "string" && slugify(body.slug)) || slug,
+      description: body.description || null,
+      image_url: body.image_url || null,
+      position: Number(body.position) || 0,
+      is_active: body.is_active ?? true,
+    }).returning()
+    return NextResponse.json(category, { status: 201 })
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Failed to create category"
-    return NextResponse.json({ error: msg }, { status: 500 })
+    if (isUniqueViolation(err)) {
+      return NextResponse.json({ error: "Another category already uses this slug" }, { status: 409 })
+    }
+    console.error("Create category error:", err)
+    return NextResponse.json({ error: "Failed to create category" }, { status: 500 })
   }
 }

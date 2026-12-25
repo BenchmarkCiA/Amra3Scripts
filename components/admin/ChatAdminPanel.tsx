@@ -3,8 +3,8 @@
 import { useState } from "react"
 import { Plus, Trash2, GripVertical, Mail, Check } from "lucide-react"
 
-interface FAQ { id: string; question: string; answer: string }
-interface ChatSettings {
+export interface FAQ { id: string; question: string; answer: string }
+export interface ChatSettings {
   enabled: boolean
   position: "bottom-right" | "bottom-left"
   greeting: string

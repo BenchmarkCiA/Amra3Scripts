@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { eq } from "drizzle-orm"
+import { db, isUniqueViolation, isUuid } from "@/lib/db"
+import { categories } from "@/lib/db/schema"
 import { requireAdmin } from "@/lib/auth/requireAdmin"
 import { slugify } from "@/lib/utils/slug"
 import { safeHref } from "@/lib/utils/safeUrl"
@@ -14,7 +16,7 @@ export async function PATCH(
   const { id } = await params
   const body = (await request.json()) as Record<string, unknown>
   // Whitelist editable fields
-  const update: Record<string, unknown> = {}
+  const update: Partial<typeof categories.$inferInsert> = {}
   if (typeof body.name === "string") {
     if (!body.name.trim()) return NextResponse.json({ error: "Name is required" }, { status: 400 })
     update.name = body.name.trim()
@@ -29,18 +31,19 @@ export async function PATCH(
   if ("position" in body) update.position = Number.isFinite(Number(body.position)) ? Number(body.position) : 0
   if ("is_active" in body) update.is_active = !!body.is_active
 
-  const admin = createAdminClient()
-  const { data, error } = await admin
-    .from("categories")
-    .update(update)
-    .eq("id", id)
-    .select()
-    .single()
-  if (error) {
-    if (error.code === "23505") return NextResponse.json({ error: "Another category already uses this slug" }, { status: 409 })
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  if (!isUuid(id)) return NextResponse.json({ error: "Category not found" }, { status: 404 })
+  if (!Object.keys(update).length) return NextResponse.json({ error: "Nothing to update" }, { status: 400 })
+  try {
+    const [category] = await db.update(categories).set(update).where(eq(categories.id, id)).returning()
+    if (!category) return NextResponse.json({ error: "Category not found" }, { status: 404 })
+    return NextResponse.json(category)
+  } catch (err) {
+    if (isUniqueViolation(err)) {
+      return NextResponse.json({ error: "Another category already uses this slug" }, { status: 409 })
+    }
+    console.error("Update category error:", err)
+    return NextResponse.json({ error: "Failed to update category" }, { status: 500 })
   }
-  return NextResponse.json(data)
 }
 
 export async function DELETE(
@@ -51,8 +54,6 @@ export async function DELETE(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
   const { id } = await params
-  const admin = createAdminClient()
-  const { error } = await admin.from("categories").delete().eq("id", id)
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (isUuid(id)) await db.delete(categories).where(eq(categories.id, id))
   return NextResponse.json({ ok: true })
 }

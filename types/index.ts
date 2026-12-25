@@ -2,7 +2,7 @@ export type ProductType = "printify" | "manual"
 export type ProductStatus = "draft" | "active" | "archived"
 export type OrderStatus = "pending" | "paid" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded"
 export type FulfillmentStatus = "unfulfilled" | "partial" | "fulfilled"
-export type Currency = "USD" | "ILS" | "GBP"
+export type Currency = "USD" | "ILS" | "GBP" | "EUR"
 
 export interface Category {
   id: string

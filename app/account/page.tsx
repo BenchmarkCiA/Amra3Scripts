@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic"
 
 import Link from "next/link"
-import { createClient } from "@/lib/supabase/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { requireUserPage } from "@/lib/auth/session"
+import { listCustomerOrders } from "@/lib/orders/queries"
 import { formatPrice } from "@/lib/utils/currency"
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
@@ -13,28 +13,9 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
 }
 
 export default async function AccountPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  const admin = createAdminClient()
-
-  const { data: customer } = await admin
-    .from("customers")
-    .select("full_name, first_name, email")
-    .eq("id", user!.id)
-    .single()
-
-  const displayName = customer?.full_name
-    ?? customer?.first_name
-    ?? user!.email?.split("@")[0]
-    ?? "there"
-
-  const { data: orders } = await admin
-    .from("orders")
-    .select("id, order_number, status, customer_status, total, currency, created_at, order_items(title, quantity, image_url)")
-    .eq("customer_id", user!.id)
-    .neq("status", "pending")
-    .order("created_at", { ascending: false })
+  const user = await requireUserPage("/account")
+  const displayName = user.name || user.email.split("@")[0]
+  const orders = await listCustomerOrders(user.id)
 
   return (
     <div>

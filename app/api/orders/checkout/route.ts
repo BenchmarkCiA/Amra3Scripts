@@ -1,31 +1,25 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createCheckoutSession } from "@/lib/stripe/checkout"
-import { createClient } from "@/lib/supabase/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { eq } from "drizzle-orm"
+import { getUser } from "@/lib/auth/session"
+import { db } from "@/lib/db"
+import { orders } from "@/lib/db/schema"
 import { parseRequestedItems, priceItems, PricingError } from "@/lib/orders/pricing"
-import { evaluateCoupon, type CouponRow } from "@/lib/coupons/calculate"
+import { evaluateCoupon } from "@/lib/coupons/calculate"
+import { findCoupon } from "@/lib/coupons/find"
 import { createPendingOrder } from "@/lib/orders/create"
+import { discardPendingOrder } from "@/lib/orders/fulfill"
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const requested = parseRequestedItems(body.items)
-
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-
-    const admin = createAdminClient()
-    const lines = await priceItems(admin, requested)
+    const lines = await priceItems(parseRequestedItems(body.items))
+    const user = await getUser()
 
     let discount = 0
     let couponCode: string | null = null
     if (typeof body.couponCode === "string" && body.couponCode.trim()) {
-      const { data: coupon } = await admin
-        .from("coupons")
-        .select("*")
-        .eq("code", body.couponCode.toUpperCase().trim())
-        .maybeSingle()
-      const result = evaluateCoupon(coupon as CouponRow | null, lines)
+      const result = evaluateCoupon(await findCoupon(body.couponCode), lines)
       if (!result.valid) {
         return NextResponse.json({ error: result.message }, { status: 400 })
       }
@@ -34,7 +28,7 @@ export async function POST(request: NextRequest) {
     }
 
     const currency = "usd"
-    const order = await createPendingOrder(admin, {
+    const order = await createPendingOrder({
       lines,
       email: user?.email ?? "",
       customerId: user?.id ?? null,
@@ -50,9 +44,12 @@ export async function POST(request: NextRequest) {
       customerEmail: user?.email,
       discountAmount: discount,
       couponCode: couponCode ?? undefined,
+    }).catch(async (err) => {
+      await discardPendingOrder(order.id)
+      throw err
     })
 
-    await admin.from("orders").update({ stripe_session_id: session.id }).eq("id", order.id)
+    await db.update(orders).set({ stripe_session_id: session.id }).where(eq(orders.id, order.id))
 
     if (!session.url) throw new Error("Stripe returned no checkout URL")
     return NextResponse.json({ url: session.url })

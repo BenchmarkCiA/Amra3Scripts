@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 
-import { createAdminClient } from "@/lib/supabase/admin"
+import { requireAdminPage } from "@/lib/auth/session"
+import { getSetting } from "@/lib/db/settings"
 import PopupAdminPanel from "@/components/admin/PopupAdminPanel"
 import { getPopupCoupon } from "@/lib/popup/settings"
 
@@ -20,17 +21,11 @@ const DEFAULT_SETTINGS = {
 }
 
 export default async function AdminPopupPage() {
-  const supabase = createAdminClient()
-  const { data } = await supabase
-    .from("site_settings")
-    .select("value")
-    .eq("key", "popup_settings")
-    .single()
-
+  await requireAdminPage("/admin/popup")
   const settings = {
     ...DEFAULT_SETTINGS,
-    ...(data?.value ?? {}),
-    coupon_code: await getPopupCoupon(supabase),
+    ...(await getSetting<Partial<typeof DEFAULT_SETTINGS>>("popup_settings")),
+    coupon_code: await getPopupCoupon(),
   }
 
   return (

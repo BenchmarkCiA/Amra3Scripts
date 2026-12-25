@@ -3,7 +3,10 @@ export const dynamic = "force-dynamic"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import { ChevronLeft } from "lucide-react"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { eq } from "drizzle-orm"
+import { requireAdminPage } from "@/lib/auth/session"
+import { db } from "@/lib/db"
+import { country_settings } from "@/lib/db/schema"
 import { COUNTRIES, isValidCountry } from "@/lib/countries"
 import CountryImageCard from "@/components/admin/CountryImageCard"
 import CountryContentForm from "@/components/admin/CountryContentForm"
@@ -14,15 +17,11 @@ export default async function CountrySettingsDetailPage({
   params: Promise<{ code: string }>
 }) {
   const { code } = await params
+  await requireAdminPage(`/admin/country-settings/${code}`)
   if (!isValidCountry(code)) notFound()
 
   const country = COUNTRIES[code]
-  const supabase = createAdminClient()
-  const { data } = await supabase
-    .from("country_settings")
-    .select("hero_image_url, content, seo")
-    .eq("country_code", code)
-    .single()
+  const [data] = await db.select().from(country_settings).where(eq(country_settings.country_code, code))
 
   const isHe = code === "il"
 

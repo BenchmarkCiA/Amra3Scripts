@@ -1,16 +1,14 @@
 export const dynamic = "force-dynamic"
 
-import { createAdminClient } from "@/lib/supabase/admin"
+import { desc } from "drizzle-orm"
+import { requireAdminPage } from "@/lib/auth/session"
+import { db } from "@/lib/db"
+import { customers } from "@/lib/db/schema"
 
 export default async function AdminCustomersPage() {
-  const supabase = createAdminClient()
-
-  const { data: customers } = await supabase
-    .from("customers")
-    .select("id, email, full_name, first_name, last_name, marketing_consent, created_at")
-    .order("created_at", { ascending: false })
-
-  const marketingCount = customers?.filter(c => c.marketing_consent).length ?? 0
+  await requireAdminPage("/admin/customers")
+  const customerList = await db.select().from(customers).orderBy(desc(customers.created_at))
+  const marketingCount = customerList.filter((c) => c.marketing_consent).length
 
   return (
     <div>
@@ -18,7 +16,7 @@ export default async function AdminCustomersPage() {
         <div>
           <h1 className="text-2xl font-bold">Customers</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            {customers?.length ?? 0} registered · {marketingCount} opted in to marketing emails
+            {customerList.length} registered · {marketingCount} opted in to marketing emails
           </p>
         </div>
       </div>
@@ -34,7 +32,7 @@ export default async function AdminCustomersPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {customers?.map((c) => {
+            {customerList.map((c) => {
               const name = c.full_name
                 ?? ([c.first_name, c.last_name].filter(Boolean).join(" ") || "—")
               return (
@@ -60,7 +58,7 @@ export default async function AdminCustomersPage() {
                 </tr>
               )
             })}
-            {!customers?.length && (
+            {!customerList.length && (
               <tr>
                 <td colSpan={4} className="px-6 py-12 text-center text-muted-foreground">
                   No registered customers yet.

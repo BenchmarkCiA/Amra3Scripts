@@ -2,7 +2,11 @@ export const dynamic = "force-dynamic"
 
 import Link from "next/link"
 import Image from "next/image"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { desc, eq } from "drizzle-orm"
+import { requireAdminPage } from "@/lib/auth/session"
+import { db } from "@/lib/db"
+import { product_variants, products } from "@/lib/db/schema"
+import { soldIn } from "@/lib/products/queries"
 import { formatPrice } from "@/lib/utils/currency"
 
 const ALL_REGIONS = [
@@ -20,17 +24,15 @@ export default async function AdminProductsPage({ searchParams }: Props) {
   const { region } = await searchParams
   const activeRegion = region && region !== "all" ? region : null
 
-  const supabase = createAdminClient()
-  let query = supabase
-    .from("products")
-    .select("id, title, type, status, images, country_codes, variants:product_variants(price), category:categories(name)")
-    .order("created_at", { ascending: false })
-
-  if (activeRegion) {
-    query = query.or(`country_codes.is.null,country_codes.cs.["${activeRegion}"]`)
-  }
-
-  const { data: products } = await query
+  await requireAdminPage("/admin/products")
+  const productList = await db.query.products.findMany({
+    where: activeRegion ? soldIn(activeRegion) : undefined,
+    orderBy: desc(products.created_at),
+    with: {
+      variants: { columns: { price: true }, where: eq(product_variants.is_available, true) },
+      category: { columns: { name: true } },
+    },
+  })
 
   return (
     <div>
@@ -86,7 +88,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {products?.map((p) => {
+            {productList.map((p) => {
               const prices = (p.variants as { price: number }[])?.map((v) => v.price) ?? []
               const minPrice = prices.length ? Math.min(...prices) : null
               const firstImage = (p.images as { url?: string; src?: string }[] | string[] | null)?.[0]
@@ -163,7 +165,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                 </tr>
               )
             })}
-            {!products?.length && (
+            {!productList.length && (
               <tr>
                 <td colSpan={8} className="px-6 py-12 text-center text-muted-foreground">
                   {activeRegion
@@ -184,7 +186,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
       <p className="text-xs text-muted-foreground mt-3">
         {activeRegion
           ? `Showing products visible in ${ALL_REGIONS.find((r) => r.code === activeRegion)?.label ?? activeRegion} (includes products set to "All regions").`
-          : `Showing all ${products?.length ?? 0} products across all regions.`
+          : `Showing all ${productList.length ?? 0} products across all regions.`
         }
       </p>
     </div>

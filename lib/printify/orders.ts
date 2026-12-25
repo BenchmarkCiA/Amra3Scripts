@@ -1,5 +1,7 @@
 import { printify } from "./client"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { eq } from "drizzle-orm"
+import { db } from "@/lib/db"
+import { orders } from "@/lib/db/schema"
 import type { Address } from "@/types"
 
 export interface PrintifyLine {
@@ -22,7 +24,6 @@ export async function submitPrintifyOrder(orderId: string, lines: PrintifyLine[]
 
   if (!line_items.length) return
 
-  const supabase = createAdminClient()
   try {
     const order = await printify.post(`/shops/${shopId}/orders.json`, {
       external_id: orderId,
@@ -43,16 +44,12 @@ export async function submitPrintifyOrder(orderId: string, lines: PrintifyLine[]
       },
     })
 
-    await supabase
-      .from("orders")
-      .update({ printify_order_id: order.id, status: "processing" })
-      .eq("id", orderId)
+    await db.update(orders).set({ printify_order_id: order.id, status: "processing" }).where(eq(orders.id, orderId))
   } catch (err) {
     console.error("Printify order submission failed:", err)
     // Leave a visible trace for the admin instead of failing silently
-    await supabase
-      .from("orders")
-      .update({ notes: `Printify submission failed: ${(err as Error).message ?? "unknown error"}` })
-      .eq("id", orderId)
+    await db.update(orders)
+      .set({ notes: `Printify submission failed: ${(err as Error).message ?? "unknown error"}` })
+      .where(eq(orders.id, orderId))
   }
 }

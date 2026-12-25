@@ -1,19 +1,10 @@
 import { NextResponse } from "next/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { getSetting } from "@/lib/db/settings"
 
+// The coupon lives under its own key and is only returned by /api/popup/subscribe
 export async function GET() {
-  const supabase = createAdminClient()
-  const { data } = await supabase
-    .from("site_settings")
-    .select("value")
-    .eq("key", "popup_settings")
-    .single()
-
-  // Never expose the coupon publicly — it is only returned after consent via /api/popup/subscribe
-  const { coupon_code: _hidden, ...publicValue } = (data?.value ?? { enabled: false }) as Record<string, unknown>
-  void _hidden
   return NextResponse.json(
-    publicValue,
+    (await getSetting("popup_settings")) ?? { enabled: false },
     { headers: { "Cache-Control": "no-store" } }
   )
 }

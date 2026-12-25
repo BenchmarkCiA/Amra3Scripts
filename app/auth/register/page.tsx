@@ -3,12 +3,13 @@
 import { useState, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
-import { createClient } from "@/lib/supabase/client"
+import { authClient } from "@/lib/auth/client"
+import { safeRedirectPath } from "@/lib/utils/safeUrl"
 
 function RegisterForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const next = searchParams.get("next") ?? "/account"
+  const next = safeRedirectPath(searchParams.get("next"), "/account")
 
   const [fullName, setFullName] = useState("")
   const [email, setEmail] = useState("")
@@ -31,33 +32,18 @@ function RegisterForm() {
     }
 
     setLoading(true)
-    const supabase = createClient()
-
-    const { data, error: signUpError } = await supabase.auth.signUp({
-      email,
+    // The customer profile is created on the server together with the account
+    const { error: signUpError } = await authClient.signUp.email({
+      name: fullName.trim(),
+      email: email.trim(),
       password,
-      options: { data: { full_name: fullName } },
+      marketingConsent: marketing,
     })
 
     if (signUpError) {
-      setError(signUpError.message)
+      setError(signUpError.message ?? "Could not create the account. Please try again.")
       setLoading(false)
       return
-    }
-
-    if (data.user) {
-      const nameParts = fullName.trim().split(" ")
-      const firstName = nameParts[0]
-      const lastName = nameParts.slice(1).join(" ") || null
-
-      await supabase.from("customers").upsert({
-        id: data.user.id,
-        email,
-        full_name: fullName,
-        first_name: firstName,
-        last_name: lastName,
-        marketing_consent: marketing,
-      })
     }
 
     router.push(next)

@@ -1,16 +1,10 @@
-export interface CouponRow {
-  code: string
-  type: "percentage" | "fixed"
-  value: number | string
-  min_order_amount: number | string | null
-  max_uses: number | null
-  uses_count: number
-  valid_from: string
-  valid_until: string
-  product_ids: string[] | null
-  category_ids: string[] | null
-  is_active: boolean
-}
+import type { coupons } from "@/lib/db/schema"
+
+export type CouponRow = Pick<
+  typeof coupons.$inferSelect,
+  | "code" | "type" | "value" | "min_order_amount" | "max_uses" | "uses_count"
+  | "valid_from" | "valid_until" | "product_ids" | "category_ids" | "is_active"
+>
 
 export interface CouponLine {
   product_id: string
@@ -48,12 +42,12 @@ export function evaluateCoupon(coupon: CouponRow | null, lines: CouponLine[], no
   if (!applicable.length) return { valid: false, message: "Coupon is not valid for items in your cart" }
 
   const subtotal = applicable.reduce((sum, l) => sum + l.unit_price * l.quantity, 0)
-  const min = coupon.min_order_amount === null ? 0 : Number(coupon.min_order_amount)
+  const min = coupon.min_order_amount ?? 0
   if (min && subtotal < min) {
     return { valid: false, message: `Minimum order of ${min.toFixed(2)} required for this coupon` }
   }
 
-  const value = Number(coupon.value)
+  const { value } = coupon
   const discount =
     coupon.type === "percentage"
       ? round2((subtotal * Math.min(Math.max(value, 0), 100)) / 100)

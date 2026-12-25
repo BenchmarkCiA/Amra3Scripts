@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { db } from "@/lib/db"
+import { consent_logs } from "@/lib/db/schema"
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,17 +13,14 @@ export async function POST(req: NextRequest) {
     // Generate a random session ID server-side — never store IP
     const session_id = crypto.randomUUID()
 
-    const supabase = createAdminClient()
-    const { error } = await supabase.from("consent_logs").insert({
+    await db.insert(consent_logs).values({
       session_id,
       region,
       categories,
       gpc: !!gpc,
       policy_version,
-      user_agent: (user_agent ?? "").slice(0, 512),
+      user_agent: String(user_agent ?? "").slice(0, 512),
     })
-
-    if (error) throw error
     return NextResponse.json({ ok: true })
   } catch {
     // Never surface internal errors for a privacy endpoint

@@ -1,47 +1,42 @@
-import type { SupabaseClient } from "@supabase/supabase-js"
+import { sql } from "drizzle-orm"
+import { db, type DbOrTx } from "@/lib/db"
+import { order_items, orders } from "@/lib/db/schema"
+import type { Currency } from "@/types"
 import type { PricedLine } from "./pricing"
 
-export async function nextOrderNumber(supabase: SupabaseClient): Promise<string> {
-  const { data, error } = await supabase.rpc("next_order_number")
-  if (error || data === null || data === undefined) throw error ?? new Error("No order number")
-  return `ORD-${data}`
+const round2 = (n: number) => Math.round(n * 100) / 100
+
+async function nextOrderNumber(tx: DbOrTx): Promise<string> {
+  const { rows } = await tx.execute<{ n: string }>(sql`select nextval('order_number_seq') as n`)
+  return `ORD-${rows[0].n}`
 }
 
 /** Creates a pending order with its items before the customer is sent to Stripe. */
-export async function createPendingOrder(
-  supabase: SupabaseClient,
-  opts: {
-    lines: PricedLine[]
-    email: string
-    customerId: string | null
-    currency: string
-    discount: number
-    couponCode: string | null
-  }
-) {
-  const subtotal = Math.round(opts.lines.reduce((s, l) => s + l.unit_price * l.quantity, 0) * 100) / 100
-  const total = Math.max(0, Math.round((subtotal - opts.discount) * 100) / 100)
+export async function createPendingOrder(opts: {
+  lines: PricedLine[]
+  email: string
+  customerId: string | null
+  currency: string
+  discount: number
+  couponCode: string | null
+}) {
+  const subtotal = round2(opts.lines.reduce((s, l) => s + l.unit_price * l.quantity, 0))
 
-  const { data: order, error } = await supabase
-    .from("orders")
-    .insert({
-      order_number: await nextOrderNumber(supabase),
+  return db.transaction(async (tx) => {
+    const [order] = await tx.insert(orders).values({
+      order_number: await nextOrderNumber(tx),
       customer_email: opts.email,
       customer_id: opts.customerId,
       status: "pending",
       subtotal,
       discount: opts.discount,
-      total,
-      currency: opts.currency.toUpperCase(),
+      total: Math.max(0, round2(subtotal - opts.discount)),
+      currency: opts.currency.toUpperCase() as Currency,
       coupon_code: opts.couponCode,
       shipping_address: {},
-    })
-    .select("id, order_number")
-    .single()
-  if (error || !order) throw error ?? new Error("Order insert failed")
+    }).returning({ id: orders.id, order_number: orders.order_number })
 
-  const { error: itemsError } = await supabase.from("order_items").insert(
-    opts.lines.map((l) => ({
+    await tx.insert(order_items).values(opts.lines.map((l) => ({
       order_id: order.id,
       product_id: l.product_id,
       variant_id: l.variant_id,
@@ -51,15 +46,11 @@ export async function createPendingOrder(
       sku: l.sku,
       quantity: l.quantity,
       unit_price: l.unit_price,
-      total_price: Math.round(l.unit_price * l.quantity * 100) / 100,
+      total_price: round2(l.unit_price * l.quantity),
       image_url: l.image_url,
       custom_text: l.custom_text,
-    }))
-  )
-  if (itemsError) {
-    await supabase.from("orders").delete().eq("id", order.id)
-    throw itemsError
-  }
+    })))
 
-  return order as { id: string; order_number: string }
+    return order
+  })
 }

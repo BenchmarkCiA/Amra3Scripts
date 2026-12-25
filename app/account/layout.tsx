@@ -1,14 +1,8 @@
-import { redirect } from "next/navigation"
+import { requireUserPage } from "@/lib/auth/session"
 import Link from "next/link"
-import { createClient } from "@/lib/supabase/server"
 
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) {
-    redirect("/auth/login?next=/account")
-  }
+  await requireUserPage("/account")
 
   return (
     <div className="min-h-screen bg-muted">

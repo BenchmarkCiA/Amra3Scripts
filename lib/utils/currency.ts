@@ -1,9 +1,12 @@
-export type Currency = "USD" | "ILS" | "GBP"
+import type { Currency } from "@/types"
+
+export type { Currency }
 
 const EXCHANGE_RATES: Record<Currency, number> = {
   USD: 1,
   ILS: 3.7,
   GBP: 0.79,
+  EUR: 0.92,
 }
 
 export function convertPrice(priceUSD: number, currency: Currency): number {
@@ -19,6 +22,6 @@ export function formatPrice(amount: number, currency: Currency): string {
 }
 
 export function getCurrencySymbol(currency: Currency): string {
-  const symbols: Record<Currency, string> = { USD: "$", ILS: "₪", GBP: "£" }
+  const symbols: Record<Currency, string> = { USD: "$", ILS: "₪", GBP: "£", EUR: "€" }
   return symbols[currency]
 }

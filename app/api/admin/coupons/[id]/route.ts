@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { eq } from "drizzle-orm"
+import { db, isUniqueViolation, isUuid } from "@/lib/db"
+import { coupons } from "@/lib/db/schema"
 import { requireAdmin } from "@/lib/auth/requireAdmin"
 import { sanitizeCouponInput } from "@/lib/coupons/input"
 
@@ -14,15 +16,19 @@ export async function PATCH(
   // Whitelisted fields only — uses_count, id etc. can't be overwritten
   const parsed = sanitizeCouponInput(await request.json(), true)
   if ("error" in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 })
-  const admin = createAdminClient()
-  const { data, error } = await admin
-    .from("coupons")
-    .update(parsed.data)
-    .eq("id", id)
-    .select()
-    .single()
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data)
+  if (!isUuid(id)) return NextResponse.json({ error: "Coupon not found" }, { status: 404 })
+  if (!Object.keys(parsed.data).length) return NextResponse.json({ error: "Nothing to update" }, { status: 400 })
+  try {
+    const [coupon] = await db.update(coupons).set(parsed.data).where(eq(coupons.id, id)).returning()
+    if (!coupon) return NextResponse.json({ error: "Coupon not found" }, { status: 404 })
+    return NextResponse.json(coupon)
+  } catch (err) {
+    if (isUniqueViolation(err)) {
+      return NextResponse.json({ error: "A coupon with this code already exists" }, { status: 409 })
+    }
+    console.error("Update coupon error:", err)
+    return NextResponse.json({ error: "Failed to update coupon" }, { status: 500 })
+  }
 }
 
 export async function DELETE(
@@ -33,8 +39,6 @@ export async function DELETE(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
   const { id } = await params
-  const admin = createAdminClient()
-  const { error } = await admin.from("coupons").delete().eq("id", id)
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (isUuid(id)) await db.delete(coupons).where(eq(coupons.id, id))
   return NextResponse.json({ ok: true })
 }

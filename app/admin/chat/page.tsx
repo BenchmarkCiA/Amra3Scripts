@@ -1,21 +1,24 @@
 export const dynamic = "force-dynamic"
 
-import { createAdminClient } from "@/lib/supabase/admin"
-import ChatAdminPanel from "@/components/admin/ChatAdminPanel"
+import { desc } from "drizzle-orm"
+import { requireAdminPage } from "@/lib/auth/session"
+import { db } from "@/lib/db"
+import { contact_messages } from "@/lib/db/schema"
+import { getSetting } from "@/lib/db/settings"
+import ChatAdminPanel, { type ChatSettings, type FAQ } from "@/components/admin/ChatAdminPanel"
 
 export default async function AdminChatPage() {
-  const supabase = createAdminClient()
-
-  const [{ data: settingsRow }, { data: faqsRow }, { data: messages }] = await Promise.all([
-    supabase.from("site_settings").select("value").eq("key", "chat_settings").single(),
-    supabase.from("site_settings").select("value").eq("key", "chat_faqs").single(),
-    supabase.from("contact_messages").select("*").order("created_at", { ascending: false }),
+  await requireAdminPage("/admin/chat")
+  const [settings, faqs, messages] = await Promise.all([
+    getSetting<ChatSettings>("chat_settings"),
+    getSetting<FAQ[]>("chat_faqs"),
+    db.select().from(contact_messages).orderBy(desc(contact_messages.created_at)),
   ])
 
   return (
     <ChatAdminPanel
-      initialSettings={settingsRow?.value ?? { enabled: false, position: "bottom-right", greeting: "Hi there! How can I help you?" }}
-      initialFaqs={faqsRow?.value ?? []}
+      initialSettings={settings ?? { enabled: false, position: "bottom-right", greeting: "Hi there! How can I help you?" }}
+      initialFaqs={faqs ?? []}
       initialMessages={messages ?? []}
     />
   )

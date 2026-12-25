@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { eq } from "drizzle-orm"
+import { db, isUuid } from "@/lib/db"
+import { orders } from "@/lib/db/schema"
 import { requireAdmin } from "@/lib/auth/requireAdmin"
 
 type Params = { params: Promise<{ id: string }> }
@@ -16,12 +18,9 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Invalid status" }, { status: 400 })
   }
 
-  const admin = createAdminClient()
-  const { error } = await admin
-    .from("orders")
-    .update({ customer_status })
-    .eq("id", id)
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  const updated = isUuid(id)
+    ? await db.update(orders).set({ customer_status }).where(eq(orders.id, id)).returning({ id: orders.id })
+    : []
+  if (!updated.length) return NextResponse.json({ error: "Order not found" }, { status: 404 })
   return NextResponse.json({ success: true })
 }

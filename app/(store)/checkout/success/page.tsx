@@ -1,8 +1,11 @@
+import { eq } from "drizzle-orm"
 import Link from "next/link"
 import { CheckCircle, AlertCircle } from "lucide-react"
 import type { Metadata } from "next"
 import { stripe } from "@/lib/stripe/client"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { db, isUuid } from "@/lib/db"
+import { orders } from "@/lib/db/schema"
+import { getSetting } from "@/lib/db/settings"
 import SocialIcons, { type SocialLinks } from "@/components/store/SocialIcons"
 import ClearCartOnMount from "@/components/store/ClearCartOnMount"
 
@@ -12,16 +15,15 @@ async function verify(sessionId: string | undefined) {
   if (!sessionId || !sessionId.startsWith("cs_")) return null
   try {
     const session = await stripe.checkout.sessions.retrieve(sessionId)
-    if (session.payment_status !== "paid" && session.status !== "complete") return null
+    if (session.status !== "complete") return null
     const orderId = session.metadata?.order_id ?? session.client_reference_id
-    const admin = createAdminClient()
-    const { data: order } = orderId
-      ? await admin.from("orders").select("order_number").eq("id", orderId).maybeSingle()
-      : { data: null }
+    const [order] = isUuid(orderId)
+      ? await db.select({ order_number: orders.order_number }).from(orders).where(eq(orders.id, orderId))
+      : []
     return {
       orderNumber: order?.order_number ?? null,
       email: session.customer_details?.email ?? null,
-      pendingPayment: session.payment_status !== "paid",
+      pendingPayment: session.payment_status === "unpaid",
     }
   } catch {
     return null
@@ -34,12 +36,10 @@ export default async function CheckoutSuccessPage({
   searchParams: Promise<{ session_id?: string }>
 }) {
   const { session_id } = await searchParams
-  const admin = createAdminClient()
-  const [result, { data: social }] = await Promise.all([
+  const [result, socialLinks] = await Promise.all([
     verify(session_id),
-    admin.from("site_settings").select("value").eq("key", "social_links").maybeSingle(),
+    getSetting<SocialLinks>("social_links"),
   ])
-  const socialLinks = (social?.value ?? null) as SocialLinks | null
 
   if (!result) {
     return (

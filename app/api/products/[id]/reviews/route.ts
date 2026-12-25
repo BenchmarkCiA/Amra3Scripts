@@ -1,40 +1,33 @@
+import { desc, eq } from "drizzle-orm"
 import { NextRequest, NextResponse } from "next/server"
-import { createAdminClient } from "@/lib/supabase/admin"
 import { requireAdmin } from "@/lib/auth/requireAdmin"
+import { db, isUuid } from "@/lib/db"
+import { product_reviews } from "@/lib/db/schema"
+import { parseReview } from "@/lib/products/reviews"
 
 type Params = { params: Promise<{ id: string }> }
 
 // Public: fetch reviews for a product
 export async function GET(_req: NextRequest, { params }: Params) {
   const { id } = await params
-  const supabase = createAdminClient()
-  const { data, error } = await supabase
-    .from("product_reviews")
-    .select("*")
-    .eq("product_id", id)
-    .order("created_at", { ascending: false })
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data)
+  if (!isUuid(id)) return NextResponse.json([])
+  return NextResponse.json(
+    await db.select().from(product_reviews)
+      .where(eq(product_reviews.product_id, id))
+      .orderBy(desc(product_reviews.created_at))
+  )
 }
 
 // Admin: create a review
 export async function POST(req: NextRequest, { params }: Params) {
-  if (!await requireAdmin()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  const { id } = await params
-  const { reviewer_name, rating, body } = await req.json()
-
-  if (!reviewer_name || !rating) {
-    return NextResponse.json({ error: "reviewer_name and rating are required" }, { status: 400 })
+  if (!(await requireAdmin())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+  const { id } = await params
+  const parsed = parseReview(await req.json())
+  if ("error" in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 })
+  if (!isUuid(id)) return NextResponse.json({ error: "Product not found" }, { status: 404 })
 
-  const supabase = createAdminClient()
-  const { data, error } = await supabase
-    .from("product_reviews")
-    .insert({ product_id: id, reviewer_name, rating: parseInt(rating), body: body || null })
-    .select()
-    .single()
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data, { status: 201 })
+  const [review] = await db.insert(product_reviews).values({ product_id: id, ...parsed.review }).returning()
+  return NextResponse.json(review, { status: 201 })
 }

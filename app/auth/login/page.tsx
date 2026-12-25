@@ -3,7 +3,7 @@
 import { useState, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
-import { createClient } from "@/lib/supabase/client"
+import { authClient } from "@/lib/auth/client"
 import { safeRedirectPath } from "@/lib/utils/safeUrl"
 
 function LoginForm() {
@@ -21,11 +21,10 @@ function LoginForm() {
     setError(null)
     setLoading(true)
 
-    const supabase = createClient()
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { error } = await authClient.signIn.email({ email: email.trim(), password })
 
     if (error) {
-      setError(error.message)
+      setError(error.message ?? "Sign in failed. Please try again.")
       setLoading(false)
       return
     }

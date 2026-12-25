@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { headers } from "next/headers"
+import { NextRequest, NextResponse } from "next/server"
+import { getAuth } from "@/lib/auth/server"
 
-export async function POST() {
-  const supabase = await createClient()
-  await supabase.auth.signOut()
-  return NextResponse.redirect(new URL("/", process.env.NEXT_PUBLIC_APP_URL!))
+export async function POST(request: NextRequest) {
+  await getAuth().api.signOut({ headers: await headers() })
+  // 303 so the browser follows with GET
+  return NextResponse.redirect(new URL("/", request.url), 303)
 }

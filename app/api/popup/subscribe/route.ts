@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createAdminClient } from "@/lib/supabase/admin"
+import { db } from "@/lib/db"
+import { email_subscribers } from "@/lib/db/schema"
 import { getPopupCoupon } from "@/lib/popup/settings"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -12,17 +13,12 @@ export async function POST(req: NextRequest) {
   }
 
   const normalized = email.toLowerCase().trim()
-  const supabase = createAdminClient()
 
   // Only store the address when the visitor consented to marketing
   if (marketing_consent) {
-    const { error } = await supabase
-      .from("email_subscribers")
-      .upsert(
-        { email: normalized, status: "active", source: "popup" },
-        { onConflict: "email", ignoreDuplicates: true }
-      )
-    if (error) {
+    try {
+      await db.insert(email_subscribers).values({ email: normalized, source: "popup" }).onConflictDoNothing()
+    } catch (error) {
       console.error("Popup subscribe failed:", error)
       return NextResponse.json({ error: "Subscription failed" }, { status: 500 })
     }
@@ -32,6 +28,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, coupon: null })
   }
 
-  const coupon = (await getPopupCoupon(supabase)) || null
+  const coupon = (await getPopupCoupon()) || null
   return NextResponse.json({ success: true, coupon })
 }

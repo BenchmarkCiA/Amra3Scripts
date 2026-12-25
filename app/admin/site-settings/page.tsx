@@ -1,15 +1,10 @@
 export const dynamic = "force-dynamic"
 
-import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
+import { requireAdminPage } from "@/lib/auth/session"
 import SiteSettingsForm from "@/components/admin/SiteSettingsForm"
 
 export default async function SiteSettingsPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user || user.email !== process.env.ADMIN_EMAIL) {
-    redirect("/auth/login?next=/admin/site-settings")
-  }
+  await requireAdminPage("/admin/site-settings")
 
   return (
     <div className="p-8 max-w-2xl">
