@@ -1,3 +1,5 @@
 {
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "buildCommand": "npm run db:migrate && npm run build",
+  "regions": ["fra1"]
 }

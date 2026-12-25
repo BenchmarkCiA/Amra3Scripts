@@ -29,7 +29,7 @@
 - לא לגעת בענף `claude/parent-challenges-scoring-gx46m1`. זו אפליקציה אחרת (family-quest) באותו ריפו.
 - החנות לא משתמשת יותר ב-Supabase. לא לגעת בפרויקטים שם (להשהות, להפעיל או למחוק) בלי אישור מהמשתמש.
 - המסד נגיש מהשרת בלבד. כל עמוד ניהול קורא ל-`requireAdminPage()`, וכל נתיב ניהול ל-`requireAdmin()`. מנהל נקבע לפי `users.role`, לא לפי אימייל.
-- שינוי סכמה: לערוך את `lib/db/schema.ts`, להריץ `npm run db:generate`, ולהחיל עם `npm run db:migrate`.
+- שינוי סכמה: לערוך את `lib/db/schema.ts`, להריץ `npm run db:generate`, ולדחוף: הבנייה ב-Vercel מחילה את המיגרציה. מקומית: `npm run db:migrate`.
 - לא לקדם ל-Production בלי אישור מהמשתמש.
 - הלוגיקה של middleware נמצאת ב-`proxy.ts`. קובץ `middleware.ts` נוסף שובר את הבנייה.
 

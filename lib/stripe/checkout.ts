@@ -1,4 +1,5 @@
 import { stripe } from "./client"
+import { siteUrls } from "@/lib/utils/siteUrl"
 import type { PricedLine } from "@/lib/orders/pricing"
 
 interface SessionInput {
@@ -18,7 +19,7 @@ export async function createCheckoutSession({
   discountAmount,
   couponCode,
 }: SessionInput) {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL
+  const [appUrl] = siteUrls()
   if (!appUrl) throw new Error("NEXT_PUBLIC_APP_URL is not set")
 
   const line_items = lines.map((line) => ({

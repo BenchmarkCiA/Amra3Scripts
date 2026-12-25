@@ -3,24 +3,14 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { nextCookies } from "better-auth/next-js"
 import { db } from "@/lib/db"
 import { accounts, customers, rateLimits, sessions, users, verifications } from "@/lib/db/schema"
-
-const vercelUrl = (host: string | undefined) => (host ? `https://${host}` : null)
-
-/** Preview deployments run on their own hostnames, so the canonical URL depends on the environment. */
-function siteUrls(): string[] {
-  const preview = process.env.VERCEL_ENV === "preview"
-  const own = [vercelUrl(process.env.VERCEL_BRANCH_URL), vercelUrl(process.env.VERCEL_URL)]
-  const canonical = [process.env.NEXT_PUBLIC_APP_URL ?? null, vercelUrl(process.env.VERCEL_PROJECT_PRODUCTION_URL)]
-  const all = preview ? [...own, ...canonical] : [...canonical, ...own]
-  return [...new Set(all.filter((u): u is string => !!u))]
-}
+import { siteUrls } from "@/lib/utils/siteUrl"
+import { authSecret } from "./secret"
 
 function create() {
-  if (!process.env.BETTER_AUTH_SECRET) throw new Error("BETTER_AUTH_SECRET is not set")
   const urls = siteUrls()
 
   return betterAuth({
-    secret: process.env.BETTER_AUTH_SECRET,
+    secret: authSecret(),
     baseURL: urls[0],
     trustedOrigins: urls,
     database: drizzleAdapter(db, {
