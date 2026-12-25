@@ -15,20 +15,17 @@
 
 ## חסמים
 
-ה-Preview לא יעבוד עד שהמשתמש יחבר שני שירותים ב-Vercel, בלשונית Storage של `ecommerce_shop` בלבד. לחיבור ה-MCP של Claude אין הרשאה לזה (403 על Blob ועל משתני סביבה).
-1. **Neon:** תוכנית Free, Frankfurt, חיבור ל-Production ול-Preview, בלי Prefix (מוסיף `DATABASE_URL`).
-2. **Blob:** ציבורי, Frankfurt, חיבור לפרויקט.
+אין. Neon ו-Blob מחוברים (2026-12-25). הטבלאות נוצרו בבנייה, והאתר קורא מהמסד ב-Preview.
 
-אחרי החיבור:
-1. לדחוף commit. הבנייה יוצרת את הטבלאות ואת הגדרות ברירת המחדל לבד (`scripts/migrate.ts`).
-2. המשתמש נרשם באתר ה-Preview, ובנייה נוספת נותנת לו הרשאת מנהל אם `ADMIN_EMAIL` מוגדר ב-Preview. אחרת, ב-SQL Editor של Neon: `update users set role = 'admin' where email = '...'`.
-3. לסנכרן Printify ולהזין מוצרים ידניים והגדרות. התחלנו מאפס, שום נתון לא הועבר.
-4. לוודא שה-webhook ב-Stripe רשום ל-`checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` ו-`checkout.session.async_payment_failed`.
-5. לבדוק העלאת תמונה ותשלום בדיקה מלא, ואז לבקש אישור לקידום ל-Production.
+נשאר לבדוק עם המשתמש, לפי הסדר:
+1. הוא נרשם ב-Preview עם האימייל שב-`ADMIN_EMAIL`. הבנייה הבאה אחרי ההרשמה נותנת לו הרשאת מנהל.
+2. העלאת תמונה ל-Blob ומוצר ראשון. לסנכרן Printify ולהזין מוצרים ידניים והגדרות (התחלנו מאפס).
+3. לוודא שה-webhook ב-Stripe רשום ל-`checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` ו-`checkout.session.async_payment_failed`.
+4. תשלום בדיקה מלא, ואז לבקש אישור לקידום ל-Production.
 
 ## הצעד הבא
 
-לחבר את Neon ו-Blob ולבדוק את ה-Preview. במקביל אפשר להתחיל את שלב 3, שלא תלוי בזה.
+לתת למשתמש הרשאת מנהל ולהשלים את הבדיקות למעלה. אחר כך שלב 3.
 
 ## הושלם
 
@@ -41,7 +38,7 @@
 - **מעבר מ-Supabase ל-Neon** (2026-12-25): כל השאילתות ב-Drizzle עם טרנזקציות, התחברות ב-Better Auth, תמונות ב-Vercel Blob. הטקסט האישי וכשלי Printify מוצגים עכשיו בעמוד ההזמנה בניהול.
 
 **נבדק:** typecheck, בנייה, 44 בדיקות יחידה, 38 בדיקות אינטגרציה מול Postgres 16 מקומי (מחירים, webhook כפול, קופון במקביל, עריכת מוצר, הרשאות בכל נתיבי הניהול), ומעבר בדפדפן: הרשמה, ניהול, מוצר בעברית, עגלה, קופון וקופה עד הפנייה ל-Stripe.
-**לא נבדק:** Neon עצמו, העלאה ל-Vercel Blob, תשלום אמיתי ב-Stripe, הזמנה ב-Printify.
+**לא נבדק:** העלאה ל-Vercel Blob, תשלום אמיתי ב-Stripe, הזמנה ב-Printify.
 
 ## נשאר
 
@@ -105,6 +102,7 @@
 
 ## יומן שינויים
 
+- **2026-12-25:** Neon ו-Blob חוברו. מיגרציה, קריאה מהמסד והתחברות נבדקו ב-Preview.
 - **2026-12-25:** טבלאות והרשאת מנהל ראשונה נוצרות אוטומטית בבנייה. תשלום מ-Preview חוזר ל-Preview ולא ל-Production.
 - **2026-12-25:** מעבר מ-Supabase ל-Neon, Better Auth ו-Vercel Blob. ממתין לחיבור השירותים ב-Vercel.
 - **2026-12-25:** נוצרו `PROGRESS.md` ו-`CLAUDE.md`. אומת ששלב 2 נבנה ב-Vercel ושמסד הנתונים עדיין מושהה.
