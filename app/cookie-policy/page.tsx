@@ -31,6 +31,7 @@ export default function CookiePolicyPage() {
           <tbody>
             <Tr name="otzma_consent" cat="Necessary" purpose="Stores your cookie consent choices" dur="13 months" />
             <Tr name="otzma_cart" cat="Necessary" purpose="Persists your shopping cart" dur="Session / 30 days" />
+            <Tr name="better-auth.session_token" cat="Necessary" purpose="Keeps you signed in to your account" dur="7 days" />
             <Tr name="__stripe_*" cat="Necessary" purpose="Fraud prevention by Stripe" dur="Session" />
             <Tr name="_ga, _ga_*" cat="Analytics" purpose="Google Analytics 4 — aggregate site usage" dur="Up to 2 years" />
             <Tr name="[TODO]" cat="Marketing" purpose="[TODO: list advertising pixels if added]" dur="[TODO]" />
