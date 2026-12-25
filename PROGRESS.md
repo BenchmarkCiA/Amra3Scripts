@@ -18,14 +18,13 @@
 אין. Neon ו-Blob מחוברים (2026-12-25). הטבלאות נוצרו בבנייה, והאתר קורא מהמסד ב-Preview.
 
 נשאר לבדוק עם המשתמש, לפי הסדר:
-1. הוא נרשם ב-Preview עם האימייל שב-`ADMIN_EMAIL`. הבנייה הבאה אחרי ההרשמה נותנת לו הרשאת מנהל.
-2. העלאת תמונה ל-Blob ומוצר ראשון. לסנכרן Printify ולהזין מוצרים ידניים והגדרות (התחלנו מאפס).
-3. לוודא שה-webhook ב-Stripe רשום ל-`checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` ו-`checkout.session.async_payment_failed`.
-4. תשלום בדיקה מלא, ואז לבקש אישור לקידום ל-Production.
+1. העלאת תמונה ל-Blob ומוצר ראשון. לסנכרן Printify ולהזין מוצרים ידניים והגדרות (התחלנו מאפס).
+2. לוודא שה-webhook ב-Stripe רשום ל-`checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` ו-`checkout.session.async_payment_failed`.
+3. תשלום בדיקה מלא, ואז לבקש אישור לקידום ל-Production.
 
 ## הצעד הבא
 
-לתת למשתמש הרשאת מנהל ולהשלים את הבדיקות למעלה. אחר כך שלב 3.
+להשלים את הבדיקות למעלה. אחר כך שלב 3.
 
 ## הושלם
 
@@ -102,6 +101,7 @@
 
 ## יומן שינויים
 
+- **2026-12-25:** המשתמש נרשם ב-Preview וקיבל הרשאת מנהל בבנייה.
 - **2026-12-25:** Neon ו-Blob חוברו. מיגרציה, קריאה מהמסד והתחברות נבדקו ב-Preview.
 - **2026-12-25:** טבלאות והרשאת מנהל ראשונה נוצרות אוטומטית בבנייה. תשלום מ-Preview חוזר ל-Preview ולא ל-Production.
 - **2026-12-25:** מעבר מ-Supabase ל-Neon, Better Auth ו-Vercel Blob. ממתין לחיבור השירותים ב-Vercel.
