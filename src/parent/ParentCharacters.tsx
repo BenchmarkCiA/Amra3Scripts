@@ -26,18 +26,18 @@ function ItemRow({ item }: { item: DigitalItem }) {
         <span style={{ fontSize: 22 }}>{item.emoji}</span>
         <div>
           <div className="quest-title">{item.name}</div>
-          <div className="quest-reward" style={{ fontSize: 11 }}>
+          <div className="quest-reward" style={{ fontSize: 13 }}>
             {item.familyId} · stage {item.stageOrder} · {item.unlockType === 'egg' ? 'egg-only' : 'XP unlock'}
           </div>
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
         <input className="form-input" type="number" style={{ width: 90 }} value={xp} onChange={(e) => setXp(Number(e.target.value))} />
-        <span style={{ fontSize: 11 }}>XP</span>
+        <span style={{ fontSize: 13 }}>XP</span>
         <input className="form-input" type="number" style={{ width: 60 }} value={minAge} onChange={(e) => setMinAge(Number(e.target.value))} />
-        <span style={{ fontSize: 11 }}>–</span>
+        <span style={{ fontSize: 13 }}>–</span>
         <input className="form-input" type="number" style={{ width: 60 }} value={maxAge} onChange={(e) => setMaxAge(Number(e.target.value))} />
-        <span style={{ fontSize: 11 }}>age</span>
+        <span style={{ fontSize: 13 }}>age</span>
         <button type="button" className="small-btn btn-secondary" onClick={handleSave}>
           {saved ? 'Saved!' : 'Save'}
         </button>
@@ -69,16 +69,16 @@ function EggRow({ egg }: { egg: EggDef }) {
         <span style={{ fontSize: 22 }}>{egg.emoji}</span>
         <div>
           <div className="quest-title">{egg.name}</div>
-          <div className="quest-reward" style={{ fontSize: 11 }}>→ {egg.familyId}</div>
+          <div className="quest-reward" style={{ fontSize: 13 }}>→ {egg.familyId}</div>
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
         <input className="form-input" type="number" style={{ width: 90 }} value={xp} onChange={(e) => setXp(Number(e.target.value))} />
-        <span style={{ fontSize: 11 }}>hatch XP</span>
+        <span style={{ fontSize: 13 }}>hatch XP</span>
         <input className="form-input" type="number" style={{ width: 60 }} value={minAge} onChange={(e) => setMinAge(Number(e.target.value))} />
-        <span style={{ fontSize: 11 }}>–</span>
+        <span style={{ fontSize: 13 }}>–</span>
         <input className="form-input" type="number" style={{ width: 60 }} value={maxAge} onChange={(e) => setMaxAge(Number(e.target.value))} />
-        <span style={{ fontSize: 11 }}>age</span>
+        <span style={{ fontSize: 13 }}>age</span>
         <button type="button" className="small-btn btn-secondary" onClick={handleSave}>
           {saved ? 'Saved!' : 'Save'}
         </button>

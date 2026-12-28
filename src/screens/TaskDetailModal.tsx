@@ -6,6 +6,8 @@ import { categoryLabel, localizeChallengeText, t } from '../lib/i18n';
 import { factSubjects, randomFact } from '../data/facts';
 import { getDailyQuestions } from '../lib/dailyQuiz';
 import { buildDailyQuiz, type DailyQuiz } from '../lib/quizEngine';
+import { isYoung } from '../lib/quizEngine/levels';
+import { countGraphemes, isPictures } from '../lib/pictures';
 import { todaysVariant, variantTitle } from '../lib/taskVariants';
 import { translateQuizQuestion } from '../lib/translateQuiz';
 import { hashString, mulberry32, seededShuffle } from '../lib/seededRandom';
@@ -26,6 +28,8 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
   const [submitted, setSubmitted] = useState(false);
   const [justCompleted, setJustCompleted] = useState(false);
   const [note, setNote] = useState('');
+  // After the first question the instructions make room for the questions.
+  const [quizUnderway, setQuizUnderway] = useState(false);
   const helpingOthers = isHelpingOthers(challenge.category);
   // A different 10-question subset of the challenge's full pool each day,
   // stable for the whole day, cycling through the whole pool with no
@@ -87,7 +91,7 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
           {categoryLabel(lang, challenge.category).toUpperCase()}
         </span>
         <div className="modal-title">{variant ? variantTitle(challenge, lang) : localized.title}</div>
-        <div className="modal-desc">{variant ?? localized.description}</div>
+        {!quizUnderway && <div className="modal-desc">{variant ?? localized.description}</div>}
 
         {reward.bonusApplied && (
           <div className="reward-preview">
@@ -97,7 +101,7 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
 
         {justCompleted && (
           <div style={{ textAlign: 'center', padding: '10px 0' }}>
-            <div style={{ fontSize: 40 }}>🎉</div>
+            <div className="celebrate">🎉</div>
             <div className="feedback-msg right">{t(lang, 'niceWork')}</div>
             <div className="reward-preview" dir="ltr">
               +{reward.stars} ⭐ · +{reward.xp} XP
@@ -111,6 +115,8 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
           <QuizBody
             questions={dailyQuestions}
             level={quiz.level}
+            young={isYoung(child)}
+            onUnderway={() => setQuizUnderway(true)}
             category={challenge.category}
             reward={reward}
             lang={lang}
@@ -188,6 +194,8 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
 function QuizBody({
   questions,
   level,
+  young,
+  onUnderway,
   category,
   reward,
   lang,
@@ -196,6 +204,8 @@ function QuizBody({
 }: {
   questions: QuizQuestion[];
   level?: number;
+  young: boolean;
+  onUnderway: () => void;
   category: Challenge['category'];
   reward: { stars: number; xp: number };
   lang: Parameters<typeof t>[0];
@@ -211,8 +221,20 @@ function QuizBody({
   // A "Next" button appears instead of auto-advancing whenever there's extra
   // reading material (the example sentence) — kids need time to actually read it.
   const waitsForNext = Boolean(question.exampleSentence);
+  const topRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+
+  // On a small phone a big question can be taller than the card: start each
+  // one from its top, and bring the result (and "Next") into view.
+  useEffect(() => {
+    if (index > 0) topRef.current?.closest('.modal-card')?.scrollTo({ top: 0 });
+  }, [index]);
+  useEffect(() => {
+    if (feedback) feedbackRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [feedback]);
 
   function advance() {
+    onUnderway();
     if (index + 1 < questions.length) {
       setIndex((i) => i + 1);
       setFeedback(null);
@@ -289,25 +311,25 @@ function QuizBody({
   const isPureSymbolContent = !/[\u0590-\u05FF]/.test(displayedQuestion);
 
   return (
-    <div>
+    <div ref={topRef} className={young ? 'quiz-young' : undefined}>
       <div className="quest-reward" style={{ marginBottom: 6 }}>
         {t(lang, 'questionOf')} {index + 1} {t(lang, 'of')} {questions.length}
         {level !== undefined && ` · ${t(lang, 'levelWord')} ${level}`}
       </div>
-      <div
-        className="modal-desc"
-        dir={isPureSymbolContent ? 'ltr' : undefined}
-        style={{ fontWeight: 800, color: 'var(--text-heading)' }}
-      >
-        {displayedQuestion}
+      <div className="quiz-question" dir={isPureSymbolContent ? 'ltr' : undefined}>
+        {displayedQuestion.split('\n').map((line, i) => (
+          <div key={i} className={pictureLineClass(line)}>
+            {line}
+          </div>
+        ))}
       </div>
       {question.choices.map((choice, i) => (
-        <button key={i} className="choice-btn" onClick={() => handleChoice(i)} disabled={feedback === 'right'}>
+        <button key={i} className={`choice-btn${choiceSize(choice)}`} onClick={() => handleChoice(i)} disabled={feedback === 'right'}>
           <span dir="auto">{choice}</span>
         </button>
       ))}
       {feedback === 'right' && (
-        <>
+        <div ref={feedbackRef}>
           <div className="feedback-msg right">{t(lang, 'correct')}</div>
           {question.exampleSentence && (
             <div className="reward-preview" style={{ marginTop: 8, whiteSpace: 'pre-line' }}>
@@ -319,11 +341,24 @@ function QuizBody({
               {t(lang, 'next')}
             </button>
           )}
-        </>
+        </div>
       )}
-      {feedback === 'wrong' && <div className="feedback-msg wrong">{t(lang, 'notQuite')}</div>}
+      {feedback === 'wrong' && <div ref={feedbackRef} className="feedback-msg wrong">{t(lang, 'notQuite')}</div>}
     </div>
   );
+}
+
+// A pattern of 5-6 pictures is hard to follow when it wraps, so those are
+// sized to fit one row.
+function pictureLineClass(line: string): string | undefined {
+  if (!isPictures(line)) return undefined;
+  const count = countGraphemes(line.replace(/\s/g, ''));
+  return line.includes(' ') && (count === 5 || count === 6) ? 'quiz-pictures one-row' : 'quiz-pictures';
+}
+
+function choiceSize(choice: string): string {
+  if (!isPictures(choice)) return '';
+  return countGraphemes(choice) > 1 ? ' pictures' : ' picture';
 }
 
 function DiscoveryBody({
@@ -474,7 +509,7 @@ function DrawBody({
   return (
     <div>
       {prompt && (
-        <div className="quest-reward" style={{ marginBottom: 8 }}>
+        <div className="quiz-question" style={{ marginBottom: 10 }}>
           🎨 {lang === 'he' ? prompt.textHe : prompt.text}
         </div>
       )}
@@ -649,7 +684,7 @@ function MemoryBoard({
       <div className="quest-reward" style={{ marginBottom: 8 }}>
         {t(lang, 'memoryAttempts')}: {attempts}
       </div>
-      <div className="memory-grid" style={{ gridTemplateColumns: `repeat(${columns}, 1fr)` }}>
+      <div className="memory-grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
         {cards.map((card, i) => {
           const isFlipped = flipped.includes(i) || matched.has(card.pairId);
           return (
@@ -657,6 +692,7 @@ function MemoryBoard({
               key={card.key}
               type="button"
               className={`memory-card${isFlipped ? ' flipped' : ''}${matched.has(card.pairId) ? ' matched' : ''}`}
+              style={{ fontSize: columns === 3 ? 52 : columns === 4 ? 40 : 30 }}
               onClick={() => handleFlip(i)}
               disabled={isFlipped}
             >
@@ -699,8 +735,8 @@ function BiggerBody({
     let idxB = Math.floor(rand() * icons.length);
     while (idxB === idxA && icons.length > 1) idxB = Math.floor(rand() * icons.length);
     const bigIsLeft = rand() < 0.5;
-    const bigSize = 64 + Math.floor(rand() * 28);
-    const smallSize = 26 + Math.floor(rand() * 12);
+    const bigSize = 100 + Math.floor(rand() * 28);
+    const smallSize = 42 + Math.floor(rand() * 12);
     return {
       left: { icon: icons[idxA], size: bigIsLeft ? bigSize : smallSize },
       right: { icon: icons[idxB], size: bigIsLeft ? smallSize : bigSize },
@@ -733,8 +769,8 @@ function BiggerBody({
   if (finished) {
     return (
       <div style={{ textAlign: 'center', padding: '10px 0' }}>
-        <div style={{ fontSize: 40 }}>🎉</div>
-        <div className="feedback-msg right">
+        <div className="celebrate">🎉</div>
+        <div className="feedback-msg right" dir="ltr">
           {correctCount} / {GAME_ROUNDS}
         </div>
       </div>
@@ -746,7 +782,7 @@ function BiggerBody({
       <div className="quest-reward" style={{ marginBottom: 4 }}>
         {t(lang, 'roundLabel')} {round + 1} {t(lang, 'of')} {GAME_ROUNDS}
       </div>
-      <div className="modal-desc" style={{ fontWeight: 800, color: 'var(--text-heading)', marginBottom: 10 }}>
+      <div className="quiz-question" style={{ marginBottom: 10 }}>
         {t(lang, 'whichIsBigger')}
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', minHeight: 110 }}>
@@ -832,8 +868,8 @@ function MissingBody({
   if (finished) {
     return (
       <div style={{ textAlign: 'center', padding: '10px 0' }}>
-        <div style={{ fontSize: 40 }}>🎉</div>
-        <div className="feedback-msg right">
+        <div className="celebrate">🎉</div>
+        <div className="feedback-msg right" dir="ltr">
           {correctCount} / {GAME_ROUNDS}
         </div>
       </div>
@@ -845,15 +881,15 @@ function MissingBody({
       <div className="quest-reward" style={{ marginBottom: 4 }}>
         {t(lang, 'roundLabel')} {round + 1} {t(lang, 'of')} {GAME_ROUNDS}
       </div>
-      <div className="modal-desc" style={{ fontWeight: 800, color: 'var(--text-heading)', marginBottom: 10 }}>
+      <div className="quiz-question" style={{ marginBottom: 10 }}>
         {t(lang, 'whatsMissing')}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 30, marginBottom: 10 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'min(44px, 12vw)', marginBottom: 10 }}>
         {roundData.rowIcons.map((icon, i) => (
           <span key={i}>{icon}</span>
         ))}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 30, marginBottom: 14 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'min(44px, 12vw)', marginBottom: 14 }}>
         {roundData.rowIcons.map((icon, i) =>
           i === roundData.missingIndex ? (
             <span key={i} style={{ opacity: 0.4 }}>
@@ -870,7 +906,7 @@ function MissingBody({
             key={i}
             type="button"
             className={`chip${picked === icon ? (icon === roundData.correctIcon ? ' selected' : '') : ''}`}
-            style={{ fontSize: 26, opacity: picked !== null && picked !== icon ? 0.5 : 1 }}
+            style={{ fontSize: 48, lineHeight: 1.2, opacity: picked !== null && picked !== icon ? 0.5 : 1 }}
             disabled={picked !== null}
             onClick={() => handlePick(icon)}
           >

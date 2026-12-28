@@ -164,7 +164,7 @@ export function ParentSettings() {
                 onChange={(e) => updateTableCell(d, 'stars', Number(e.target.value))}
                 style={{ width: 80 }}
               />
-              <span style={{ fontSize: 12, color: 'var(--text-muted-50)' }}>stars</span>
+              <span style={{ fontSize: 13.5, color: 'var(--text-muted-50)' }}>stars</span>
               <input
                 className="form-input"
                 type="number"
@@ -173,7 +173,7 @@ export function ParentSettings() {
                 onChange={(e) => updateTableCell(d, 'xp', Number(e.target.value))}
                 style={{ width: 80 }}
               />
-              <span style={{ fontSize: 12, color: 'var(--text-muted-50)' }}>XP</span>
+              <span style={{ fontSize: 13.5, color: 'var(--text-muted-50)' }}>XP</span>
             </div>
           ))}
         </div>

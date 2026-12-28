@@ -96,7 +96,7 @@
   border: 1px solid var(--modal-border, rgba(255,255,255,0.15));
   background: var(--modal-surface, #1c1a2b);
   color: inherit;
-  font-size: 16px;
+  font-size: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -108,13 +108,13 @@
 /* Inline variant: lives inside the top bar's own flex flow, above the coin
    pill — no fixed positioning, so it can never overlap the bottom tab bar. */
 .music-toggle-btn-inline {
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: 1px solid var(--card-border);
   background: var(--card-bg);
   color: inherit;
-  font-size: 13px;
+  font-size: 19px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -147,7 +147,7 @@
 }
 
 .app-name {
-  font: 800 16px var(--font-display);
+  font: 800 max(var(--fs-min), calc(16px * var(--fs))) var(--font-display);
   color: var(--text-heading);
 }
 
@@ -166,7 +166,7 @@
   border-radius: var(--radius-pill);
   border: 1px solid var(--card-border);
   background: var(--card-bg);
-  font: 800 14px var(--font-body);
+  font: 800 max(var(--fs-min), calc(14px * var(--fs))) var(--font-body);
   color: var(--coin);
 }
 
@@ -187,13 +187,13 @@
 }
 
 .screen-header {
-  font: 800 22px var(--font-display);
+  font: 800 max(var(--fs-min), calc(22px * var(--fs))) var(--font-display);
   color: var(--text-heading);
   margin: 4px 0 2px;
 }
 
 .screen-subheader {
-  font: 600 14px var(--font-body);
+  font: 600 max(var(--fs-min), calc(14px * var(--fs))) var(--font-body);
   color: var(--text-muted-65);
   margin-bottom: 18px;
 }
@@ -216,7 +216,7 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  font: 700 11px var(--font-body);
+  font: 700 max(var(--fs-min), calc(11px * var(--fs))) var(--font-body);
   color: var(--text-muted-35);
 }
 
@@ -245,7 +245,7 @@
   border-radius: var(--radius-pill);
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  font: 700 14px var(--font-body);
+  font: 700 max(var(--fs-min), calc(14px * var(--fs))) var(--font-body);
   color: var(--text-heading);
   text-align: center;
 }
@@ -288,7 +288,7 @@
 .progress-label-row {
   display: flex;
   justify-content: space-between;
-  font: 700 13px var(--font-body);
+  font: 700 max(var(--fs-min), calc(13px * var(--fs))) var(--font-body);
   color: var(--text-muted-65);
   margin-bottom: 10px;
 }
@@ -317,12 +317,12 @@
 }
 
 .section-title {
-  font: 800 16px var(--font-display);
+  font: 800 max(var(--fs-min), calc(16px * var(--fs))) var(--font-display);
   color: var(--text-heading);
 }
 
 .link {
-  font: 700 13px var(--font-body);
+  font: 700 max(var(--fs-min), calc(13px * var(--fs))) var(--font-body);
   color: var(--accent);
   cursor: pointer;
   background: none;
@@ -361,7 +361,7 @@
 }
 
 .quest-tag {
-  font: 800 9px var(--font-body);
+  font: 800 max(var(--fs-min), calc(9px * var(--fs))) var(--font-body);
   letter-spacing: 0.04em;
   padding: 3px 8px;
   border-radius: 8px;
@@ -375,18 +375,18 @@
 }
 
 .quest-title {
-  font: 700 13.5px var(--font-body);
+  font: 700 max(var(--fs-min), calc(13.5px * var(--fs))) var(--font-body);
   color: var(--text-heading);
 }
 
 .quest-reward {
-  font: 700 11px var(--font-body);
+  font: 700 max(var(--fs-min), calc(11px * var(--fs))) var(--font-body);
   color: var(--text-muted-50);
 }
 
 .status-circle {
-  width: 22px;
-  height: 22px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   flex-shrink: 0;
   display: flex;
@@ -404,7 +404,7 @@
 }
 
 .bonus-pill {
-  font: 800 9px var(--font-body);
+  font: 800 max(var(--fs-min), calc(9px * var(--fs))) var(--font-body);
   color: var(--coin);
   background: rgba(244, 193, 79, 0.14);
   border: 1px solid rgba(244, 193, 79, 0.4);
@@ -422,44 +422,47 @@
   align-items: center;
   justify-content: center;
   z-index: 20;
-  padding: 20px;
+  padding: 12px;
 }
 
 .modal-card {
   width: 100%;
-  max-width: 380px;
+  max-width: 456px;
   max-height: 85vh;
+  max-height: 94dvh;
   overflow-y: auto;
   background: var(--modal-surface);
   border: 1px solid var(--modal-border);
   border-radius: var(--radius-modal);
-  padding: 22px;
+  padding: 18px 16px;
   position: relative;
 }
 
+/* Sticky, so it stays reachable when a long question scrolls */
 .modal-close {
-  position: absolute;
-  top: 14px;
-  inset-inline-end: 14px;
-  width: 28px;
-  height: 28px;
+  position: sticky;
+  float: inline-end;
+  top: 0;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
+  background: #35304a;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 28px;
   color: var(--text-heading);
 }
 
 .modal-title {
-  font: 800 20px var(--font-display);
+  font: 800 max(var(--fs-min), calc(20px * var(--fs))) var(--font-display);
   color: var(--text-heading);
   margin: 14px 0 8px;
 }
 
 .modal-desc {
-  font: 600 14px var(--font-body);
+  font: 600 max(var(--fs-min), calc(14px * var(--fs))) var(--font-body);
   color: var(--text-muted-65);
   line-height: 1.5;
   white-space: pre-line;
@@ -475,8 +478,82 @@
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--card-border);
   color: var(--text-heading);
-  font: 700 14px var(--font-body);
+  font: 700 var(--quiz-choice)/1.3 var(--font-body);
+  overflow-wrap: anywhere;
   margin-bottom: 10px;
+}
+
+.quiz-young {
+  --quiz-text: 28px;
+  --quiz-picture: 52px;
+  --quiz-choice: 30px;
+  --quiz-choice-picture: 48px;
+}
+
+.quiz-question {
+  color: var(--text-heading);
+  font: 800 var(--quiz-text)/1.35 var(--font-body);
+  overflow-wrap: anywhere;
+  margin-bottom: 16px;
+}
+
+/* A line made only of pictures: big, and spaced so they're easy to count */
+.quiz-pictures {
+  font-size: var(--quiz-picture);
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+}
+
+.quiz-pictures.one-row {
+  font-size: min(40px, 9.4vw);
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+.choice-btn.picture {
+  font-size: var(--quiz-choice-picture);
+  line-height: 1.2;
+  padding: 8px 14px;
+}
+
+/* Several pictures in one choice (count them): kept to one row */
+.choice-btn.pictures {
+  font-size: 35px;
+  line-height: 1.3;
+  padding: 10px 12px;
+}
+
+.celebrate {
+  font-size: 64px;
+  line-height: 1.2;
+}
+
+.mascot-character {
+  font-size: 120px;
+}
+
+.mascot-area > svg {
+  width: 140px;
+  height: 140px;
+}
+
+.shop-character {
+  font-size: 64px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Characters drawn with two emoji have to share the tile's width */
+.shop-character.wide {
+  font-size: 46px;
+  line-height: 1.67;
+}
+
+.quest-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
 .memory-grid {
@@ -509,7 +586,7 @@
 .feedback-msg {
   margin-top: 12px;
   text-align: center;
-  font: 800 14px var(--font-body);
+  font: 800 max(var(--fs-min), calc(14px * var(--fs))) var(--font-body);
 }
 
 .feedback-msg.right { color: var(--success); }
@@ -518,7 +595,7 @@
 .btn {
   padding: 12px 16px;
   border-radius: 14px;
-  font: 800 14px var(--font-body);
+  font: 800 max(var(--fs-min), calc(14px * var(--fs))) var(--font-body);
   text-align: center;
   width: 100%;
 }
@@ -573,19 +650,19 @@
 }
 
 .reward-name {
-  font: 700 14px var(--font-body);
+  font: 700 max(var(--fs-min), calc(14px * var(--fs))) var(--font-body);
   color: var(--text-heading);
 }
 
 .reward-cost {
-  font: 700 12px var(--font-body);
+  font: 700 max(var(--fs-min), calc(12px * var(--fs))) var(--font-body);
   color: var(--text-muted-50);
 }
 
 .redeem-btn {
   padding: 8px 16px;
   border-radius: 12px;
-  font: 800 12px var(--font-body);
+  font: 800 max(var(--fs-min), calc(12px * var(--fs))) var(--font-body);
 }
 
 .redeem-btn.active {
@@ -607,7 +684,7 @@
   border: 1px solid var(--modal-border);
   padding: 10px 18px;
   border-radius: 14px;
-  font: 700 13px var(--font-body);
+  font: 700 max(var(--fs-min), calc(13px * var(--fs))) var(--font-body);
   color: var(--text-heading);
   z-index: 30;
 }
@@ -629,17 +706,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: 26px;
   flex-shrink: 0;
 }
 
 .streak-count {
-  font: 800 16px var(--font-display);
+  font: 800 max(var(--fs-min), calc(16px * var(--fs))) var(--font-display);
   color: var(--text-heading);
 }
 
 .streak-sub {
-  font: 600 12px var(--font-body);
+  font: 600 max(var(--fs-min), calc(12px * var(--fs))) var(--font-body);
   color: var(--text-muted-65);
 }
 
@@ -662,17 +739,17 @@
 }
 
 .badge-card.locked {
-  opacity: 0.35;
+  opacity: 0.6;
 }
 
 .badge-icon {
-  width: 44px;
-  height: 44px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 30px;
   background: var(--accent);
   color: #0a0812;
 }
@@ -683,12 +760,12 @@
 }
 
 .badge-name {
-  font: 700 12px var(--font-body);
+  font: 700 max(var(--fs-min), calc(12px * var(--fs))) var(--font-body);
   color: var(--text-heading);
 }
 
 .badge-desc {
-  font: 600 10px var(--font-body);
+  font: 600 max(var(--fs-min), calc(10px * var(--fs))) var(--font-body);
   color: var(--text-muted-50);
 }
 
@@ -705,14 +782,14 @@
 }
 
 .picker-title {
-  font: 800 24px var(--font-display);
+  font: 800 max(var(--fs-min), calc(24px * var(--fs))) var(--font-display);
   color: var(--text-heading);
   margin-bottom: 6px;
   text-align: center;
 }
 
 .picker-subtitle {
-  font: 600 14px var(--font-body);
+  font: 600 max(var(--fs-min), calc(14px * var(--fs))) var(--font-body);
   color: var(--text-muted-65);
   text-align: center;
   margin-bottom: 12px;
@@ -738,24 +815,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font: 800 18px var(--font-display);
+  font: 800 max(var(--fs-min), calc(18px * var(--fs))) var(--font-display);
   color: #fff;
   flex-shrink: 0;
 }
 
 .picker-name {
-  font: 800 15px var(--font-display);
+  font: 800 max(var(--fs-min), calc(15px * var(--fs))) var(--font-display);
   color: var(--text-heading);
 }
 
 .picker-age {
-  font: 700 11px var(--font-body);
+  font: 700 max(var(--fs-min), calc(11px * var(--fs))) var(--font-body);
   color: var(--text-muted-50);
 }
 
 .parent-link {
   margin-top: 18px;
-  font: 700 13px var(--font-body);
+  font: 700 max(var(--fs-min), calc(13px * var(--fs))) var(--font-body);
   color: var(--text-muted-50);
   text-decoration: underline;
 }
@@ -767,7 +844,7 @@
 
 .form-label {
   display: block;
-  font: 700 12px var(--font-body);
+  font: 700 max(var(--fs-min), calc(12px * var(--fs))) var(--font-body);
   color: var(--text-muted-65);
   margin-bottom: 6px;
 }
@@ -781,7 +858,7 @@
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--card-border);
   color: var(--text-heading);
-  font: 600 14px var(--font-body);
+  font: 600 max(var(--fs-min), calc(14px * var(--fs))) var(--font-body);
 }
 
 .form-textarea {
@@ -800,7 +877,7 @@
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--card-border);
-  font: 700 12px var(--font-body);
+  font: 700 max(var(--fs-min), calc(12px * var(--fs))) var(--font-body);
   color: var(--text-muted-65);
 }
 
@@ -820,7 +897,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 700 13px var(--font-body);
+  font: 700 max(var(--fs-min), calc(13px * var(--fs))) var(--font-body);
   color: var(--text-heading);
 }
 
@@ -832,7 +909,7 @@
   border-radius: 12px;
   background: rgba(244, 193, 79, 0.08);
   border: 1px solid rgba(244, 193, 79, 0.3);
-  font: 700 13px var(--font-body);
+  font: 700 max(var(--fs-min), calc(13px * var(--fs))) var(--font-body);
   color: var(--coin);
   margin-top: 6px;
 }
@@ -851,7 +928,7 @@
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--card-border);
-  font: 700 12px var(--font-body);
+  font: 700 max(var(--fs-min), calc(12px * var(--fs))) var(--font-body);
   color: var(--text-muted-65);
   white-space: nowrap;
 }
@@ -860,6 +937,18 @@
   background: var(--accent);
   color: #0a0812;
   border-color: var(--accent);
+}
+
+/* Three equal tabs that always fit the width */
+.shop-tabs {
+  padding: 0;
+  margin-bottom: 16px;
+}
+
+.shop-tabs .parent-tab {
+  flex: 1;
+  padding: 9px 6px;
+  white-space: normal;
 }
 
 .child-summary-card {
@@ -889,7 +978,7 @@
 .small-btn {
   padding: 6px 12px;
   border-radius: 10px;
-  font: 800 11px var(--font-body);
+  font: 800 max(var(--fs-min), calc(11px * var(--fs))) var(--font-body);
 }
 
 .pin-shell {
@@ -913,11 +1002,11 @@
   text-align: center;
   padding: 40px 20px;
   color: var(--text-muted-50);
-  font: 600 13px var(--font-body);
+  font: 600 max(var(--fs-min), calc(13px * var(--fs))) var(--font-body);
 }
 
 .back-btn {
-  font: 700 13px var(--font-body);
+  font: 700 max(var(--fs-min), calc(13px * var(--fs))) var(--font-body);
   color: var(--text-muted-65);
   margin-bottom: 8px;
 }

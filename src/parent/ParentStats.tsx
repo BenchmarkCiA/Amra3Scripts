@@ -41,7 +41,7 @@ function DayReview({ state, child }: { state: AppState; child: Child }) {
         return (
           <div key={challenge.id} className="approval-row" style={{ flexDirection: 'column', alignItems: 'stretch', padding: '6px 0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-              <div className="quest-title" style={{ fontSize: 12.5 }}>
+              <div className="quest-title" style={{ fontSize: 14 }}>
                 {CATEGORY_LABEL[challenge.category]} — {challenge.title}
               </div>
               <div className="quest-reward">
@@ -93,7 +93,7 @@ function RedemptionHistory({ state, child, month }: { state: AppState; child: Ch
       {redemptions.map((r) => (
         <div key={r.id} className="approval-row" style={{ padding: '6px 0' }}>
           <div>
-            <div className="quest-title" style={{ fontSize: 12.5 }}>{r.rewardName}</div>
+            <div className="quest-title" style={{ fontSize: 14 }}>{r.rewardName}</div>
             <div className="quest-reward">{formatDateTime(r.createdAt)} · {STATUS_LABEL[r.status] ?? r.status}</div>
           </div>
           <div className="quest-reward">{r.cost} ⭐</div>
@@ -126,7 +126,7 @@ function QuizLevels({ child }: { child: Child }) {
       </div>
       {rows.map(({ subject, level }) => (
         <div key={subject} className="approval-row" style={{ padding: '6px 0' }}>
-          <div className="quest-title" style={{ fontSize: 12.5 }}>{SUBJECT_LABEL[subject]}</div>
+          <div className="quest-title" style={{ fontSize: 14 }}>{SUBJECT_LABEL[subject]}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button className="small-btn btn-secondary" aria-label={`${SUBJECT_LABEL[subject]} easier`} disabled={level <= 1} onClick={() => set(subject, level - 1)}>
               −
@@ -197,7 +197,7 @@ export function ParentStats() {
                   .sort((a, b) => b[1] - a[1])
                   .map(([cat, count]) => (
                     <div key={cat} className="approval-row" style={{ padding: '4px 0' }}>
-                      <div className="quest-title" style={{ fontSize: 12.5 }}>
+                      <div className="quest-title" style={{ fontSize: 14 }}>
                         {CATEGORY_LABEL[cat]}
                       </div>
                       <div className="quest-reward">{count}</div>

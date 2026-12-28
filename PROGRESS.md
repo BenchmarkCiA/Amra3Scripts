@@ -4,15 +4,16 @@ Read this before starting any work. The rules for updating it are in `CLAUDE.md`
 Feature details are in `README.md`.
 
 ## Current state
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-28_
 
 - Work happens on `claude/parent-challenges-scoring-gx46m1`; `main` holds only the
   initial commit. Pushing that branch is expected to deploy the live site on Netlify.
 - Adaptive quizzes, the weekly challenge, rotating tasks, new characters and new
   badges are pushed (`c4571b9`), and their database changes are applied.
-- **Not verified:** that the live site serves `c4571b9`. The connected Netlify
-  account doesn't contain this site. Quick check: the oldest child's home screen
-  shows "אלוף השבוע".
+- That release is live: the user's phone screenshots of 2026-12-28 show the new
+  quizzes, so pushing the branch does deploy.
+- **Not verified:** the larger text and pictures (2026-12-28) on a real phone. They
+  were checked in a browser at 360 and 412 px wide.
 
 ## Open items
 1. Database access control must be tightened before other families use the app.
@@ -32,8 +33,17 @@ _Last updated: 2026-12-24_
 - **English adds sentence completion only**: no listening, spelling or
   Hebrew-to-English questions (the user's choice).
 - **Quizzes keep the full reward regardless of score** (the user's choice).
+- **Text size has one control**: `--fs` and `--fs-min` in `src/index.css`. Every
+  font in `src/app.css` goes through them, so write new ones the same way. Quiz
+  text and pictures have their own `--quiz-*` sizes, larger for ages 7 and under.
 
 ## Log
+
+### 2026-12-28
+- Enlarged text and pictures everywhere, after the user reported the kids strain
+  to read. Cause: quiz text and the pictures to count were 14 px, and home-screen
+  labels went down to 9 px. Kid screens now have nothing under 14 px.
+- Fixed star and XP progress showing reversed in Hebrew ("200 / 133").
 
 ### 2026-12-24
 - Added this file and `CLAUDE.md`.

@@ -90,7 +90,7 @@ export function Mascot({ child }: Props) {
   return (
     <div className="mascot-area">
       {equipped ? (
-        <div className="character-avatar mascot-character" style={{ fontSize: 76, lineHeight: 1 }}>
+        <div className="character-avatar mascot-character" style={{ lineHeight: 1.1 }}>
           {equipped.emoji}
         </div>
       ) : (

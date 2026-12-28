@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Child, DigitalItem, EggDef, Language } from '../types';
 import { useStore, type AppState } from '../state/store';
 import { t, localizeItemName } from '../lib/i18n';
+import { countGraphemes } from '../lib/pictures';
 import { useEggCare } from '../lib/useEggCare';
 import {
   activeChildEgg,
@@ -68,7 +69,7 @@ function MyCharacterCard({ child }: { child: Child }) {
 
   return (
     <div className="card child-summary-card" style={{ textAlign: 'center' }}>
-      <div className={`character-avatar${dancing ? ' dancing' : ''}`} style={{ fontSize: 56, lineHeight: 1 }}>{equipped.emoji}</div>
+      <div className={`character-avatar${dancing ? ' dancing' : ''}`} style={{ fontSize: 110, lineHeight: 1.1 }}>{equipped.emoji}</div>
       <div className="section-title" style={{ marginTop: 8 }}>
         {localizeItemName(lang, equipped)}
       </div>
@@ -76,7 +77,7 @@ function MyCharacterCard({ child }: { child: Child }) {
       {nextStage ? (
         <div style={{ marginTop: 10 }}>
           <div className="quest-reward">
-            {t(lang, 'nextStage')}: {localizeItemName(lang, nextStage)} — ⚡ {Math.min(child.xp, nextStage.xpRequirement)} / {nextStage.xpRequirement}
+            {t(lang, 'nextStage')}: {localizeItemName(lang, nextStage)} — <span dir="ltr">⚡ {Math.min(child.xp, nextStage.xpRequirement)} / {nextStage.xpRequirement}</span>
           </div>
           <div className="progress-track" style={{ marginTop: 6 }}>
             <div
@@ -98,11 +99,12 @@ function CharacterTile({ child, item }: { child: Child; item: DigitalItem }) {
   const owned = ownedFamilyIds(state, child.id).has(item.familyId);
   const unlockable = !owned && isItemUnlockable(state, child, item);
   const inUse = owned && child.equippedFamily === item.familyId;
+  const emoji = (owned && currentStageForFamily(state, child, item.familyId)?.emoji) || item.emoji;
 
   return (
-    <div className="card" style={{ padding: 14, textAlign: 'center', opacity: owned || unlockable ? 1 : 0.75 }}>
-      <div className="character-avatar small" style={{ fontSize: 36 }}>{owned ? currentStageForFamily(state, child, item.familyId)?.emoji ?? item.emoji : item.emoji}</div>
-      <div style={{ fontWeight: 700, marginTop: 6, fontSize: 13.5 }}>{localizeItemName(lang, item)}</div>
+    <div className="card" style={{ padding: '14px 8px', textAlign: 'center', opacity: owned || unlockable ? 1 : 0.75 }}>
+      <div className={`character-avatar small shop-character${countGraphemes(emoji) > 1 ? ' wide' : ''}`}>{emoji}</div>
+      <div className="quest-title" style={{ marginTop: 6 }}>{localizeItemName(lang, item)}</div>
       {owned ? (
         <button
           className="small-btn btn-secondary"
@@ -114,7 +116,7 @@ function CharacterTile({ child, item }: { child: Child; item: DigitalItem }) {
         </button>
       ) : (
         <>
-          <div className="quest-reward" style={{ marginTop: 6, fontSize: 11.5 }}>
+          <div className="quest-reward" style={{ marginTop: 6 }}>
             {unlockable ? '✨' : '🔒'} {t(lang, 'unlockAt')} ⚡{item.xpRequirement}
           </div>
           <button
@@ -146,7 +148,7 @@ function EggSection({ child }: { child: Child }) {
     return (
       <div className="card child-summary-card" style={{ textAlign: 'center' }}>
         <div className="section-title">{t(lang, 'myEgg')}</div>
-        <div className={dancing ? 'dancing' : undefined} style={{ fontSize: 44, margin: '8px 0' }}>{egg.emoji}</div>
+        <div className={dancing ? 'dancing' : undefined} style={{ fontSize: 96, lineHeight: 1.2, margin: '8px 0' }}>{egg.emoji}</div>
         <div className="quest-title">{localizeItemName(lang, egg)}</div>
         <EggCareActions lang={lang} fed={fed} watered={watered} feed={feed} water={water} />
         {ready ? (
@@ -165,7 +167,7 @@ function EggSection({ child }: { child: Child }) {
         ) : (
           <>
             <div className="quest-reward" style={{ marginTop: 6 }}>
-              {t(lang, 'almostThere')} ⚡ {progress.current} / {progress.required}
+              {t(lang, 'almostThere')} <span dir="ltr">⚡ {progress.current} / {progress.required}</span>
             </div>
             <div className="progress-track" style={{ marginTop: 6 }}>
               <div className="progress-fill" style={{ width: `${progress.pct}%` }} />
@@ -181,7 +183,7 @@ function EggSection({ child }: { child: Child }) {
       <div className="card child-summary-card" style={{ textAlign: 'center' }}>
         <div className="section-title">{t(lang, 'myEgg')}</div>
         <div className="empty-state">
-          {t(lang, 'keepEarningForEgg')} (⚡ {child.xp} / {state.scoringConfig.eggUnlockThreshold})
+          {t(lang, 'keepEarningForEgg')} <span dir="ltr">⚡ {child.xp} / {state.scoringConfig.eggUnlockThreshold}</span>
         </div>
       </div>
     );
@@ -203,10 +205,10 @@ function EggSection({ child }: { child: Child }) {
       </div>
       <div className="chip-row" style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
         {options.map((egg: EggDef) => (
-          <div key={egg.id} className="card" style={{ padding: 12, width: 140, textAlign: 'center' }}>
-            <div style={{ fontSize: 32 }}>{egg.emoji}</div>
-            <div style={{ fontWeight: 700, fontSize: 13, marginTop: 4 }}>{localizeItemName(lang, egg)}</div>
-            <div className="quest-reward" style={{ fontSize: 11 }}>
+          <div key={egg.id} className="card" style={{ padding: 10, width: 'calc(50% - 4px)', textAlign: 'center' }}>
+            <div style={{ fontSize: 64, lineHeight: 1.2 }}>{egg.emoji}</div>
+            <div className="quest-title" style={{ marginTop: 4 }}>{localizeItemName(lang, egg)}</div>
+            <div className="quest-reward">
               {t(lang, 'hatchingRequirement')}: ⚡{egg.requiredXp}
             </div>
             <button
@@ -236,7 +238,7 @@ export function XpShop({ child }: Props) {
         {t(lang, 'yourXp')}: ⚡ {child.xp}
       </div>
 
-      <div className="parent-nav" style={{ marginBottom: 14 }}>
+      <div className="parent-nav shop-tabs">
         <button className={`parent-tab${tab === 'character' ? ' active' : ''}`} onClick={() => setTab('character')}>
           {t(lang, 'myCharacter')}
         </button>

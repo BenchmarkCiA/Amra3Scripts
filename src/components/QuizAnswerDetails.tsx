@@ -21,7 +21,7 @@ export function QuizAnswerDetails({ completion, defaultOpen = false }: Props) {
           {details.map((d, i) => (
             <div key={i} className="approval-row" style={{ padding: '6px 0' }}>
               <div style={{ flex: 1 }}>
-                <div className="quest-title" style={{ fontSize: 12.5 }}>
+                <div className="quest-title" style={{ fontSize: 14 }}>
                   {d.correct ? '✅' : '❌'} {d.question}
                 </div>
                 {!d.correct && (

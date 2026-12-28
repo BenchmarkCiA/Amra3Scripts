@@ -38,7 +38,30 @@
   --cat-lifeskills: #33ba9d;
   --cat-adventure: #f47c50;
 
+  /* Text size. Every font size in app.css is multiplied by --fs and never
+     goes below --fs-min, so this is the one place to tune them. */
+  --fs: 1.4;
+  --fs-min: 14px;
+
+  /* Quiz text and pictures (bigger for the youngest, see .quiz-young) */
+  --quiz-text: 24px;
+  --quiz-picture: 44px;
+  --quiz-choice: 22px;
+  --quiz-choice-picture: 40px;
+
   color-scheme: dark;
+}
+
+/* The parent area is dense, so it grows less. The profile picker shares the
+   parent colors but is a kid screen. */
+.theme-parent {
+  --fs: 1.15;
+  --fs-min: 12.5px;
+}
+
+.picker-shell {
+  --fs: 1.4;
+  --fs-min: 14px;
 }
 
 .theme-mia {

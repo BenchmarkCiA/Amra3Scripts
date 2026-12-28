@@ -41,7 +41,7 @@ export function KidHome({ child, onOpenTask }: Props) {
         <div className="card progress-card">
           <div className="progress-label-row">
             <span>{localizeRewardName(lang, nextReward.name)}</span>
-            <span>
+            <span dir="ltr" style={{ whiteSpace: 'nowrap' }}>
               {child.stars} / {nextReward.cost}
             </span>
           </div>
@@ -65,10 +65,13 @@ export function KidHome({ child, onOpenTask }: Props) {
               onClick={() => !done && onOpenTask(challenge.id)}
               disabled={done}
             >
-              <span className="quest-tag" style={{ background: CATEGORY_COLOR[challenge.category] }}>
-                {categoryLabel(lang, challenge.category).toUpperCase()}
-              </span>
               <div className="quest-info">
+                <div className="quest-tags">
+                  <span className="quest-tag" style={{ background: CATEGORY_COLOR[challenge.category] }}>
+                    {categoryLabel(lang, challenge.category).toUpperCase()}
+                  </span>
+                  {reward.bonusApplied && !done && <span className="bonus-pill" dir="ltr">+{reward.bonusPct}%</span>}
+                </div>
                 <div className="quest-title">{todaysVariant(challenge, child, lang, todayISO()) ? variantTitle(challenge, lang) : localizeChallengeText(lang, challenge).title}</div>
                 <div className="quest-reward">
                   {completion?.status === 'awaiting_approval'
@@ -77,7 +80,6 @@ export function KidHome({ child, onOpenTask }: Props) {
                   {challenge.recurrence === 'weekly' && challenge.weekday === undefined && ` · ${t(lang, 'onceAWeek')}`}
                 </div>
               </div>
-              {reward.bonusApplied && !done && <span className="bonus-pill" dir="ltr">+{reward.bonusPct}%</span>}
               <span className={`status-circle ${done ? 'done' : 'empty'}`}>{done ? '✓' : ''}</span>
             </button>
           );
