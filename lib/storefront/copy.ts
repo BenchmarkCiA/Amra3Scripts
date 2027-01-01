@@ -68,9 +68,19 @@ export function defaultContent(country: Country): Required<ContentOverrides> {
   }
 }
 
-export function resolveContent(country: Country, overrides?: ContentOverrides | null): Required<ContentOverrides> {
+/** `personal`: whether this store has any product that takes personal text. */
+export function resolveContent(
+  country: Country,
+  overrides?: ContentOverrides | null,
+  personal = true
+): Required<ContentOverrides> {
+  const withoutPersonal: ContentOverrides = {
+    heroLead: country.code === "il" ? "הלבשה וציוד למי שגאה במקום שממנו הוא בא." : "Apparel and gear for people proud of where they come from.",
+    stat1Label: "",
+    stat1Sub: "",
+  }
   const filled = Object.fromEntries(Object.entries(overrides ?? {}).filter(([, v]) => v?.trim()))
-  return { ...defaultContent(country), ...filled }
+  return { ...defaultContent(country), ...(personal ? {} : withoutPersonal), ...filled }
 }
 
 /** Interface text that isn't editable in the admin. */
@@ -88,7 +98,7 @@ export function uiText(country: Country) {
         noProducts: "אין מוצרים בקטגוריה הזאת כרגע.",
         personalBadge: "כיתוב אישי",
         chooseSize: "לבחירת מידה",
-        carryingText: (s: string) => `הכיתוב ״${s}״ יעבור איתך לפריט שתבחר.`,
+        carryingText: (s: string) => `הכיתוב ״${s}״ יעבור איתך לפריטים המסומנים ״כיתוב אישי״.`,
         defaultText: "השם שלך",
         charsLeft: (n: number) => `נשארו ${n} תווים`,
         useText: "לבחירת פריט עם הכיתוב",
@@ -111,7 +121,7 @@ export function uiText(country: Country) {
         noProducts: "No products in this category right now.",
         personalBadge: "Personal text",
         chooseSize: "Choose size",
-        carryingText: (s: string) => `“${s}” goes with you to the item you pick.`,
+        carryingText: (s: string) => `“${s}” goes with you to items marked “Personal text”.`,
         defaultText: "Your name",
         charsLeft: (n: number) => `${n} characters left`,
         useText: "Choose an item with this text",

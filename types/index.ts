@@ -43,6 +43,18 @@ export interface Product {
   variants?: ProductVariant[]
 }
 
+/** Slim product for homepage cards */
+export interface HomeProduct {
+  id: string
+  title: string
+  slug: string
+  image: ProductImage | null
+  /** Lowest price in dollars; null when nothing is for sale */
+  price: number | null
+  category_slug: string | null
+  allow_personalization: boolean
+}
+
 export interface ProductVariant {
   id: string
   product_id: string

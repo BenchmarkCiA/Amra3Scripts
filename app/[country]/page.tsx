@@ -8,7 +8,7 @@ import { COUNTRIES, isValidCountry } from "@/lib/countries"
 import { db } from "@/lib/db"
 import { country_settings } from "@/lib/db/schema"
 import { getSetting } from "@/lib/db/settings"
-import { listActiveCategories, listActiveProducts } from "@/lib/products/queries"
+import { listActiveCategories, listHomeProducts } from "@/lib/products/queries"
 import CountryStorefront from "@/components/store/CountryStorefront"
 import type { SocialLinks } from "@/components/store/SocialIcons"
 
@@ -56,7 +56,7 @@ export default async function CountryPage({
   }
 
   const [products, settings, socialLinks, categories] = await Promise.all([
-    listActiveProducts({ country: code }),
+    listHomeProducts(code),
     loadCountrySettings(code),
     getSetting<SocialLinks>("social_links"),
     listActiveCategories(),

@@ -2,7 +2,13 @@ import Image from "next/image"
 import type { ContentOverrides } from "@/lib/storefront/copy"
 import s from "./home.module.css"
 
-export default function HomeHero({ c, imageUrl }: { c: Required<ContentOverrides>; imageUrl?: string }) {
+interface Props {
+  c: Required<ContentOverrides>
+  imageUrl?: string
+  showCustomizer: boolean
+}
+
+export default function HomeHero({ c, imageUrl, showCustomizer }: Props) {
   const facts = [
     [c.stat1Label, c.stat1Sub],
     [c.stat2Label, c.stat2Sub],
@@ -19,7 +25,7 @@ export default function HomeHero({ c, imageUrl }: { c: Required<ContentOverrides
         <p className={s.lead}>{c.heroLead}</p>
         <div className={s.actions}>
           <a href="#collection" className={s.btn}>{c.heroCta1}</a>
-          <a href="#customizer" className={`${s.btn} ${s.ghost}`}>{c.heroCta2}</a>
+          {showCustomizer && <a href="#customizer" className={`${s.btn} ${s.ghost}`}>{c.heroCta2}</a>}
         </div>
         {facts.length > 0 && (
           <ul className={s.facts}>

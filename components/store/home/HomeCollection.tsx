@@ -2,14 +2,14 @@ import Image from "next/image"
 import Link from "next/link"
 import { formatCountryPrice, type Country } from "@/lib/countries"
 import type { UiText } from "@/lib/storefront/copy"
-import type { Product } from "@/types"
+import type { HomeProduct } from "@/types"
 import s from "./home.module.css"
 
 interface Props {
   country: Country
   ui: UiText
   title: string
-  products: Product[]
+  products: HomeProduct[]
   categories: { value: string; label: string }[]
   filter: string
   onFilter: (value: string) => void
@@ -18,7 +18,11 @@ interface Props {
 }
 
 export default function HomeCollection({ country, ui, title, products, categories, filter, onFilter, text }: Props) {
-  const shown = filter === "all" ? products : products.filter((p) => p.category?.slug === filter)
+  const inCategory = filter === "all" ? products : products.filter((p) => p.category_slug === filter)
+  // Once there is text to print, lead with the products that can carry it
+  const shown = text
+    ? [...inCategory].sort((a, b) => Number(b.allow_personalization) - Number(a.allow_personalization))
+    : inCategory
 
   return (
     <section id="collection" className={s.collection} aria-labelledby="collection-title" tabIndex={-1}>
@@ -43,8 +47,7 @@ export default function HomeCollection({ country, ui, title, products, categorie
         ) : (
           <ul className={s.grid}>
             {shown.map((product) => {
-              const image = product.images?.[0]
-              const prices = (product.variants ?? []).map((v) => v.price)
+              const { image, price } = product
               const href = `/products/${product.slug}${
                 text && product.allow_personalization ? `?text=${encodeURIComponent(text)}` : ""
               }`
@@ -66,8 +69,8 @@ export default function HomeCollection({ country, ui, title, products, categorie
                       <Link href={href}>{product.title}</Link>
                     </h3>
                     <div className={s.buy}>
-                      {prices.length > 0 && (
-                        <span className={s.price}>{formatCountryPrice(Math.min(...prices), country)}</span>
+                      {price !== null && (
+                        <span className={s.price}>{formatCountryPrice(price, country)}</span>
                       )}
                       {/* The title link covers the whole card, so this is only its visible call to action */}
                       <span className={s.btn} aria-hidden>{ui.chooseSize}</span>

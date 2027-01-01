@@ -13,12 +13,14 @@ interface Props {
   country: Country
   ui: UiText
   categories: { value: string; label: string }[]
+  /** Link to the personal-text section, when there is one */
+  showCustomizer: boolean
   cartCount: number
   onCategory: (value: string) => void
   onCart: () => void
 }
 
-export default function HomeHeader({ country, ui, categories, cartCount, onCategory, onCart }: Props) {
+export default function HomeHeader({ country, ui, categories, showCustomizer, cartCount, onCategory, onCart }: Props) {
   const router = useRouter()
   const isHe = country.code === "il"
   const [menuOpen, setMenuOpen] = useState(false)
@@ -69,9 +71,11 @@ export default function HomeHeader({ country, ui, categories, cartCount, onCateg
               {c.label}
             </button>
           ))}
-          <a href="#customizer" onClick={() => setMenuOpen(false)}>
-            {ui.navCustomize}
-          </a>
+          {showCustomizer && (
+            <a href="#customizer" onClick={() => setMenuOpen(false)}>
+              {ui.navCustomize}
+            </a>
+          )}
         </nav>
 
         <div className={s.tools}>

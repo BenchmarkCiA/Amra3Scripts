@@ -10,7 +10,10 @@ interface PrintifyVariant {
   sku: string
   cost: number
   price: number
+  /** In stock at the print provider */
   is_available: boolean
+  /** Chosen for sale by the merchant in Printify */
+  is_enabled: boolean
   options: number[]
 }
 
@@ -70,7 +73,7 @@ export async function syncPrintifyProducts(): Promise<{ synced: number; errors: 
             cost: v.cost / 100,
             options,
             position,
-            is_available: v.is_available,
+            is_available: v.is_available && v.is_enabled,
           }
         })
 

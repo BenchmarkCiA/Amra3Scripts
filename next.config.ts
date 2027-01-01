@@ -23,6 +23,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.cdn.printify.com",
       },
+      {
+        // Printify serves some uploaded mockups from this CDN
+        protocol: "https",
+        hostname: "d123s6f1z9g2wk.cloudfront.net",
+      },
     ],
   },
 };

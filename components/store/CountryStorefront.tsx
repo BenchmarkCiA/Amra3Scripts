@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react"
 import type { Country } from "@/lib/countries"
-import type { Product } from "@/types"
+import type { HomeProduct } from "@/types"
 import { DEFAULT_HERO, resolveContent, uiText, type ContentOverrides } from "@/lib/storefront/copy"
 import type { SocialLinks } from "@/components/store/SocialIcons"
 import CartDrawer from "@/components/store/CartDrawer"
@@ -16,7 +16,7 @@ import s from "./home/home.module.css"
 
 interface Props {
   country: Country
-  products: Product[]
+  products: HomeProduct[]
   heroImageUrl?: string | null
   contentOverrides?: ContentOverrides | null
   socialLinks?: SocialLinks | null
@@ -37,7 +37,9 @@ export default function CountryStorefront({
 }: Props) {
   const { itemCount, openCart } = useCart()
   const isHe = country.code === "il"
-  const c = resolveContent(country, contentOverrides)
+  // Only offer personal text when at least one product here can be printed with it
+  const personal = products.some((p) => p.allow_personalization)
+  const c = resolveContent(country, contentOverrides, personal)
   const ui = uiText(country)
   const chips = categories.map((cat) => ({ value: cat.slug, label: cat.name }))
 
@@ -67,6 +69,7 @@ export default function CountryStorefront({
         country={country}
         ui={ui}
         categories={chips}
+        showCustomizer={personal}
         cartCount={itemCount()}
         onCart={openCart}
         onCategory={(value) => {
@@ -75,7 +78,7 @@ export default function CountryStorefront({
         }}
       />
       <main id="main-content" tabIndex={-1}>
-        <HomeHero c={c} imageUrl={heroImageUrl || DEFAULT_HERO[country.code]} />
+        <HomeHero c={c} imageUrl={heroImageUrl || DEFAULT_HERO[country.code]} showCustomizer={personal} />
         {strip}
         <HomeCollection
           country={country}
@@ -87,18 +90,22 @@ export default function CountryStorefront({
           onFilter={setFilter}
           text={text.trim()}
         />
-        {strip}
-        <HomeCustomizer
-          country={country}
-          ui={ui}
-          c={c}
-          text={text}
-          onText={setText}
-          onUse={() => {
-            setFilter("all")
-            goToCollection()
-          }}
-        />
+        {personal && (
+          <>
+            {strip}
+            <HomeCustomizer
+              country={country}
+              ui={ui}
+              c={c}
+              text={text}
+              onText={setText}
+              onUse={() => {
+                setFilter("all")
+                goToCollection()
+              }}
+            />
+          </>
+        )}
       </main>
       <HomeFooter country={country} ui={ui} tagline={c.footerBadge} socialLinks={socialLinks} />
       <CartDrawer />

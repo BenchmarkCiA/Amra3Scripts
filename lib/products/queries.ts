@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm"
 import { db } from "@/lib/db"
 import { categories, product_reviews, product_variants, products } from "@/lib/db/schema"
-import type { Product } from "@/types"
+import type { HomeProduct, Product } from "@/types"
 
 /** Products sold in a country: listed for it, or not limited to any country. */
 export const soldIn = (country: string): SQL =>
@@ -35,6 +35,30 @@ export async function listActiveProducts(filter: { country?: string; category?: 
     with: withDetails,
   })
   return rows.map(toPublic)
+}
+
+/**
+ * What a homepage card needs, and nothing more: synced products can have hundreds
+ * of variants, and everything passed to the page is downloaded by the shopper.
+ */
+export async function listHomeProducts(country: string): Promise<HomeProduct[]> {
+  const rows = await db
+    .select({
+      id: products.id,
+      title: products.title,
+      slug: products.slug,
+      images: products.images,
+      allow_personalization: products.allow_personalization,
+      category_slug: categories.slug,
+      price: sql<number | null>`min(${product_variants.price})`.mapWith(Number),
+    })
+    .from(products)
+    .leftJoin(categories, eq(categories.id, products.category_id))
+    .leftJoin(product_variants, and(eq(product_variants.product_id, products.id), eq(product_variants.is_available, true)))
+    .where(and(eq(products.status, "active"), soldIn(country)))
+    .groupBy(products.id, categories.slug)
+    .orderBy(desc(products.created_at))
+  return rows.map(({ images, ...row }) => ({ ...row, image: images?.[0] ?? null }))
 }
 
 export async function getActiveProduct(slug: string) {
