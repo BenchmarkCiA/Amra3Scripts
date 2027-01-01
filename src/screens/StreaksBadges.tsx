@@ -15,8 +15,10 @@ export function StreaksBadges({ child }: Props) {
 
   return (
     <>
-      <div className="screen-header">{t(lang, 'streaksAndBadges')}</div>
-      <div className="screen-subheader">{t(lang, 'keepStreakAlive')}</div>
+      <div className="screen-sign">
+        <div className="screen-header">{t(lang, 'streaksAndBadges')}</div>
+        <div className="screen-subheader">{t(lang, 'keepStreakAlive')}</div>
+      </div>
 
       <div className="card streak-card">
         <div className="flame-icon">🔥</div>

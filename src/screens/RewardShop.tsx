@@ -22,9 +22,11 @@ export function RewardShop({ child }: Props) {
 
   return (
     <>
-      <div className="screen-header">{t(lang, 'rewardShop')}</div>
-      <div className="screen-subheader">
-        {t(lang, 'youHave')} {child.stars} ⭐ {t(lang, 'stars')}
+      <div className="screen-sign">
+        <div className="screen-header">{t(lang, 'rewardShop')}</div>
+        <div className="screen-subheader">
+          {t(lang, 'youHave')} {child.stars} ⭐ {t(lang, 'stars')}
+        </div>
       </div>
 
       {rewards.map((reward) => {

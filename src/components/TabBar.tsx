@@ -3,11 +3,11 @@ import { t } from '../lib/i18n';
 
 export type KidScreen = 'home' | 'rewards' | 'shop' | 'streaks';
 
-const TAB_KEYS = [
-  { key: 'home' as const, labelKey: 'tabHome' as const },
-  { key: 'rewards' as const, labelKey: 'tabRewards' as const },
-  { key: 'shop' as const, labelKey: 'tabShop' as const },
-  { key: 'streaks' as const, labelKey: 'tabStreaks' as const },
+const TABS = [
+  { key: 'home' as const, labelKey: 'tabHome' as const, icon: '🏠' },
+  { key: 'rewards' as const, labelKey: 'tabRewards' as const, icon: '🎁' },
+  { key: 'shop' as const, labelKey: 'tabShop' as const, icon: '🛍️' },
+  { key: 'streaks' as const, labelKey: 'tabStreaks' as const, icon: '🔥' },
 ];
 
 interface Props {
@@ -18,17 +18,18 @@ interface Props {
 
 export function TabBar({ active, onChange, lang }: Props) {
   return (
-    <div className="tab-bar">
-      {TAB_KEYS.map((tab) => (
+    <nav className="tab-bar">
+      {TABS.map((tab) => (
         <button
           key={tab.key}
           className={`tab-item${active === tab.key ? ' active' : ''}`}
+          aria-current={active === tab.key ? 'page' : undefined}
           onClick={() => onChange(tab.key)}
         >
-          <span className="tab-dot" />
+          <span className="tab-icon" aria-hidden="true">{tab.icon}</span>
           {t(lang, tab.labelKey)}
         </button>
       ))}
-    </div>
+    </nav>
   );
 }

@@ -83,7 +83,7 @@ it's almost certainly in `src/lib/supabaseSync.ts` or `supabaseClient.ts`.
 
 ## What's implemented
 
-- Kid app: profile picker, Home (mascot + next-reward progress + today's quests),
+- Kid app: profile picker, Home (next-reward progress + a trail of today's quests),
   Quests (full list), task detail modal (quiz/draw/self-report/discovery), Reward Shop,
   and Streaks & Badges — following the Jahnoon design's per-kid theming (Mia/pink
   dragon, Sam/teal owl, Alex/indigo icon badges), fonts, and dark cosmic backgrounds.
@@ -421,8 +421,8 @@ it's almost certainly in `src/lib/supabaseSync.ts` or `supabaseClient.ts`.
     top instead, so nothing ever overlaps the bottom nav.
   - The kid home screen now shows the child's actual equipped XP Shop
     character (e.g. their chosen Fox) instead of a fixed per-profile SVG
-    mascot — `Mascot` reads `child.equippedFamily` via `currentStageForFamily`
-    and only falls back to the old SVG art if nothing is equipped yet.
+    mascot — see `characterEmoji` in `lib/xpShop.ts`, which falls back to a
+    starter character if nothing is equipped yet.
   - Fixed the Android/browser back-button exit flow: confirming "Leave" in
     the exit dialog appeared to do nothing. The history-based guard was
     miscounting how many entries it needed to unwind (`history.go(-2)` when
@@ -611,7 +611,7 @@ src/
   data/facts.ts          fun-fact library for the Discovery challenge kind
   state/store.tsx        React context + reducer; Supabase when configured, else
                         localStorage
-  components/           shared UI (StarField, TopBar, TabBar, Mascot)
+  components/           shared UI (World, StarField, TopBar, TabBar, Celebration)
   screens/              kid-facing screens (TaskDetailModal has the quiz/discovery/
                         selfreport-note interaction logic)
   parent/               parent mode (gate, dashboard, challenge form, settings, ...)

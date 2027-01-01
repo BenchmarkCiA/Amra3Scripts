@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from '../state/store';
-import { StarField } from '../components/StarField';
+import { World } from '../components/World';
 import { TopBar } from '../components/TopBar';
 import { TabBar, type KidScreen } from '../components/TabBar';
 import { KidHome } from './KidHome';
@@ -8,7 +8,6 @@ import { RewardShop } from './RewardShop';
 import { XpShop } from './XpShop';
 import { StreaksBadges } from './StreaksBadges';
 import { TaskDetailModal } from './TaskDetailModal';
-import { isRTL, t } from '../lib/i18n';
 import { useBackHandler } from '../lib/useExitGuard';
 
 interface Props {
@@ -33,22 +32,22 @@ export function KidApp({ childId, onSwitchProfile }: Props) {
       : null,
   );
 
+  // Home scrolls itself to the next station; every other screen starts at its top.
+  useEffect(() => {
+    if (screen !== 'home') window.scrollTo(0, 0);
+  }, [screen]);
+
   if (!child) return null;
 
   const activeChallenge = activeTaskId ? state.challenges.find((c) => c.id === activeTaskId) ?? null : null;
 
   return (
-    <div className={`app-shell theme-${child.avatarTheme}`}>
+    <div className={`app-shell kid-world theme-${child.avatarTheme}`}>
       <div className="app-frame">
-        <StarField />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <button className="back-btn" style={{ marginInlineStart: 20, marginTop: 12 }} onClick={onSwitchProfile}>
-            {isRTL(lang) ? '→' : '←'} {t(lang, 'switchProfile')}
-          </button>
-        </div>
-        <TopBar stars={child.stars} lang={lang} />
+        <World theme={child.avatarTheme} />
+        <TopBar stars={child.stars} lang={lang} onSwitchProfile={onSwitchProfile} />
         <div className="screen-content">
-          {screen === 'home' && <KidHome child={child} onOpenTask={setActiveTaskId} />}
+          {screen === 'home' && <KidHome child={child} taskOpen={activeTaskId !== null} onOpenTask={setActiveTaskId} />}
           {screen === 'rewards' && <RewardShop child={child} />}
           {screen === 'shop' && <XpShop child={child} />}
           {screen === 'streaks' && <StreaksBadges child={child} />}

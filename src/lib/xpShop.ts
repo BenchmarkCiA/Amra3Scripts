@@ -29,6 +29,15 @@ export function currentStageForFamily(state: AppState, child: Child, familyId: s
   return current;
 }
 
+const DEFAULT_CHARACTER: Record<Child['avatarTheme'], string> = { mia: '🐲', sam: '🦉', alex: '🚀' };
+
+// The character this child plays as: the one they picked in the XP Shop, or
+// a starter one until they pick.
+export function characterEmoji(state: AppState, child: Child): string {
+  const equipped = child.equippedFamily ? currentStageForFamily(state, child, child.equippedFamily) : null;
+  return equipped?.emoji ?? DEFAULT_CHARACTER[child.avatarTheme] ?? '🚀';
+}
+
 export function isAgeEligible(item: { minAge: number; maxAge: number }, child: Child): boolean {
   return child.age >= item.minAge && child.age <= item.maxAge;
 }

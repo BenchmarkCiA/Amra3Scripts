@@ -102,8 +102,8 @@ function CharacterTile({ child, item }: { child: Child; item: DigitalItem }) {
   const emoji = (owned && currentStageForFamily(state, child, item.familyId)?.emoji) || item.emoji;
 
   return (
-    <div className="card" style={{ padding: '14px 8px', textAlign: 'center', opacity: owned || unlockable ? 1 : 0.75 }}>
-      <div className={`character-avatar small shop-character${countGraphemes(emoji) > 1 ? ' wide' : ''}`}>{emoji}</div>
+    <div className="card" style={{ padding: '14px 8px', textAlign: 'center' }}>
+      <div className={`character-avatar small shop-character${countGraphemes(emoji) > 1 ? ' wide' : ''}${owned || unlockable ? '' : ' locked'}`}>{emoji}</div>
       <div className="quest-title" style={{ marginTop: 6 }}>{localizeItemName(lang, item)}</div>
       {owned ? (
         <button
@@ -233,9 +233,11 @@ export function XpShop({ child }: Props) {
 
   return (
     <>
-      <div className="screen-header">{t(lang, 'xpShopTitle')}</div>
-      <div className="screen-subheader">
-        {t(lang, 'yourXp')}: ⚡ {child.xp}
+      <div className="screen-sign">
+        <div className="screen-header">{t(lang, 'xpShopTitle')}</div>
+        <div className="screen-subheader">
+          {t(lang, 'yourXp')}: ⚡ {child.xp}
+        </div>
       </div>
 
       <div className="parent-nav shop-tabs">

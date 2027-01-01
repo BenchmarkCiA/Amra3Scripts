@@ -4,7 +4,7 @@ Read this before starting any work. The rules for updating it are in `CLAUDE.md`
 Feature details are in `README.md`.
 
 ## Current state
-_Last updated: 2026-12-28_
+_Last updated: 2027-01-01_
 
 - Work happens on `claude/parent-challenges-scoring-gx46m1`; `main` holds only the
   initial commit. Pushing that branch is expected to deploy the live site on Netlify.
@@ -12,14 +12,17 @@ _Last updated: 2026-12-28_
   badges are pushed (`c4571b9`), and their database changes are applied.
 - That release is live: the user's phone screenshots of 2026-12-28 show the new
   quizzes, so pushing the branch does deploy.
-- **Not verified:** the larger text and pictures (2026-12-28) on a real phone. They
-  were checked in a browser at 360 and 412 px wide.
+- Kid screens have a new design (2027-01-01): a world per child, the home screen as
+  a trail of tasks, a picture tab bar, and a celebration after every task.
+- **Not verified:** that design on a real phone. It was checked in a browser at 360,
+  390 and 412 px wide.
 
 ## Open items
 1. Database access control must be tightened before other families use the app.
 2. No offline mode and no proper install icons.
 3. The weekly challenge has 120 questions, so it starts repeating after 12 weeks.
 4. Football facts were reviewed from general knowledge, not against online sources.
+5. Parent mode is still mostly in English.
 
 ## Decisions
 - **Quiz levels are replayed from history, not stored**, so two devices always
@@ -36,8 +39,24 @@ _Last updated: 2026-12-28_
 - **Text size has one control**: `--fs` and `--fs-min` in `src/index.css`. Every
   font in `src/app.css` goes through them, so write new ones the same way. Quiz
   text and pictures have their own `--quiz-*` sizes, larger for ages 7 and under.
+- **Worlds follow `avatarTheme`**: mia is a forest, sam the sea, alex a stadium.
+  Colors are in `src/index.css`, scenery in `src/components/World.tsx`. Text always
+  sits on `--surface`, never straight on the scenery, so it stays readable.
+- **The trail never locks a task** (the user's choice). The character stands at the
+  first unfinished task only as a suggestion.
+- **The gift at the end of the trail is decoration** and gives no stars.
+- **Task pictures come from one place**, `src/lib/categoryIcons.ts`.
+- **Fonts must include Hebrew**: Fredoka for titles, Rubik for text.
 
 ## Log
+
+### 2027-01-01
+- Redesigned the kid screens, as listed under "Current state". The user chose the
+  trail over a picture list from mockups.
+- Fixed Hebrew showing in the phone's default font. Cause: Baloo 2 and Nunito have no
+  Hebrew letters.
+- Fixed faint text: tab bar and reward lines had a contrast of 2.2 to 3.1.
+- Animations now stop when the phone is set to reduce motion.
 
 ### 2026-12-28
 - Enlarged text and pictures everywhere, after the user reported the kids strain

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Challenge, DrawGuideShape, DrawPrompt, QuizAnswerDetail, QuizQuestion } from '../types';
 import { useStore } from '../state/store';
+import { Celebration } from '../components/Celebration';
+import { characterEmoji } from '../lib/xpShop';
 import { CATEGORY_COLOR, computeReward, isHelpingOthers } from '../lib/scoring';
 import { categoryLabel, localizeChallengeText, t } from '../lib/i18n';
 import { factSubjects, randomFact } from '../data/facts';
@@ -25,8 +27,8 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
   const lang = state.language;
   const reward = computeReward(state.scoringConfig, challenge.difficulty, challenge.category);
   const localized = localizeChallengeText(lang, challenge);
-  const [submitted, setSubmitted] = useState(false);
-  const [justCompleted, setJustCompleted] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [score, setScore] = useState<{ correct: number; total: number }>();
   const [note, setNote] = useState('');
   // After the first question the instructions make room for the questions.
   const [quizUnderway, setQuizUnderway] = useState(false);
@@ -48,7 +50,7 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
   const variant = todaysVariant(challenge, child, lang, todayISO());
 
   // One submission per modal: guards a double tap on "done"/"got it" during
-  // the 1.3s confirmation before the modal closes.
+  // the celebration before the modal closes.
   const submittedRef = useRef(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
@@ -59,27 +61,43 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
     if (submittedRef.current) return;
     submittedRef.current = true;
     dispatch({ type: 'COMPLETE_TASK', childId, challengeId: challenge.id, note: noteText });
-    // A brief, visible "done!" / "waiting for approval" moment — closing
-    // instantly with zero feedback reads as broken ("nothing happened").
-    if (challenge.requiresApproval) setSubmitted(true);
-    else setJustCompleted(true);
-    closeTimerRef.current = setTimeout(onClose, 1300);
+    celebrate();
+  }
+
+  // The same moment ends every kind of task. A tap skips it.
+  function celebrate() {
+    setFinished(true);
+    closeTimerRef.current = setTimeout(onClose, 2400);
   }
 
   function handleQuizFinish(correctCount: number, totalQuestions: number, details: QuizAnswerDetail[]) {
     if (submittedRef.current) return;
     submittedRef.current = true;
     dispatch({ type: 'COMPLETE_QUIZ', childId, challengeId: challenge.id, correctCount, totalQuestions, details, level: quiz.level });
+    setScore({ correct: correctCount, total: totalQuestions });
+    celebrate();
   }
 
   // Games and quizzes hold progress that a stray tap outside the card would
   // throw away (a 5-year-old taps everywhere) — only the × closes those.
   const backdropCloses = challenge.kind === 'selfreport' || challenge.kind === 'discovery';
-  const finished = justCompleted || submitted;
   // Spread siblings evenly around each subject's fact cycle (3 kids, 30 facts
   // → 0/10/20) so no two get the same fact on the same day.
   const childIndex = Math.max(0, state.children.findIndex((c) => c.id === childId));
   const discoveryOffset = childIndex * Math.floor(30 / Math.max(1, state.children.length));
+
+  if (finished) {
+    return (
+      <Celebration
+        lang={lang}
+        character={characterEmoji(state, child)}
+        reward={reward}
+        score={score}
+        waiting={Boolean(challenge.requiresApproval) && challenge.kind !== 'quiz'}
+        onClose={onClose}
+      />
+    );
+  }
 
   return (
     <div className="modal-backdrop" onClick={backdropCloses ? onClose : undefined}>
@@ -99,33 +117,19 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
           </div>
         )}
 
-        {justCompleted && (
-          <div style={{ textAlign: 'center', padding: '10px 0' }}>
-            <div className="celebrate">🎉</div>
-            <div className="feedback-msg right">{t(lang, 'niceWork')}</div>
-            <div className="reward-preview" dir="ltr">
-              +{reward.stars} ⭐ · +{reward.xp} XP
-            </div>
-          </div>
-        )}
-
-        {submitted && <div className="feedback-msg right">{t(lang, 'submitWaitingApproval')}</div>}
-
-        {!finished && challenge.kind === 'quiz' && dailyQuestions.length > 0 && (
+        {challenge.kind === 'quiz' && dailyQuestions.length > 0 && (
           <QuizBody
             questions={dailyQuestions}
             level={quiz.level}
             young={isYoung(child)}
             onUnderway={() => setQuizUnderway(true)}
             category={challenge.category}
-            reward={reward}
             lang={lang}
             onFinish={handleQuizFinish}
-            onAllDone={onClose}
           />
         )}
 
-        {!finished && challenge.kind === 'draw' && (
+        {challenge.kind === 'draw' && (
           <DrawBody
             onDone={(note) => handleMarkComplete(note)}
             lang={lang}
@@ -134,7 +138,7 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
           />
         )}
 
-        {!finished && challenge.kind === 'memory' && (
+        {challenge.kind === 'memory' && (
           <MemoryBody
             symbols={challenge.memorySymbols && challenge.memorySymbols.length >= 3 ? challenge.memorySymbols : DEFAULT_MEMORY_SYMBOLS}
             difficulty={challenge.difficulty}
@@ -144,7 +148,7 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
           />
         )}
 
-        {!finished && challenge.kind === 'bigger' && (
+        {challenge.kind === 'bigger' && (
           <BiggerBody
             icons={challenge.comparisonIcons && challenge.comparisonIcons.length >= 2 ? challenge.comparisonIcons : bigIconPool}
             seedKey={`${challenge.id}-${childId}-${todayISO()}`}
@@ -153,7 +157,7 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
           />
         )}
 
-        {!finished && challenge.kind === 'missing' && (
+        {challenge.kind === 'missing' && (
           <MissingBody
             icons={challenge.missingIcons && challenge.missingIcons.length >= 8 ? challenge.missingIcons : bigIconPool}
             seedKey={`${challenge.id}-${childId}-${todayISO()}`}
@@ -162,11 +166,11 @@ export function TaskDetailModal({ childId, challenge, onClose }: Props) {
           />
         )}
 
-        {!finished && challenge.kind === 'discovery' && (
+        {challenge.kind === 'discovery' && (
           <DiscoveryBody onDone={(noteText) => handleMarkComplete(noteText)} lang={lang} childOffset={discoveryOffset} />
         )}
 
-        {!finished && challenge.kind === 'selfreport' && (
+        {challenge.kind === 'selfreport' && (
             <div>
               {helpingOthers && (
                 <textarea
@@ -197,20 +201,16 @@ function QuizBody({
   young,
   onUnderway,
   category,
-  reward,
   lang,
   onFinish,
-  onAllDone,
 }: {
   questions: QuizQuestion[];
   level?: number;
   young: boolean;
   onUnderway: () => void;
   category: Challenge['category'];
-  reward: { stars: number; xp: number };
   lang: Parameters<typeof t>[0];
   onFinish: (correctCount: number, totalQuestions: number, details: QuizAnswerDetail[]) => void;
-  onAllDone: () => void;
 }) {
   const [index, setIndex] = useState(0);
   const [feedback, setFeedback] = useState<'right' | 'wrong' | null>(null);
@@ -260,8 +260,6 @@ function QuizBody({
       ...(q.key ? { key: q.key } : {}),
     }));
     onFinish(correctCount, questions.length, details);
-    const timer = setTimeout(onAllDone, 1600);
-    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished]);
 
@@ -286,19 +284,7 @@ function QuizBody({
     }
   }
 
-  if (finished) {
-    const correctCount = correctFlags.filter(Boolean).length;
-    return (
-      <div>
-        <div className="modal-desc" style={{ fontWeight: 800, color: 'var(--text-heading)' }}>
-          🎉 <span dir="ltr">{correctCount} / {questions.length}</span> {t(lang, 'correctWord')}
-        </div>
-        <div className="feedback-msg right" dir="ltr">
-          +{reward.stars} ⭐ · +{reward.xp} XP
-        </div>
-      </div>
-    );
-  }
+  if (finished) return null;
 
   const displayedQuestion = question.key ? question.question : translateQuizQuestion(lang, category, question.question);
   // Digits/operators/emoji have "weak"/"neutral" Unicode bidi direction, so

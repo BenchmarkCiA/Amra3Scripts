@@ -1,8 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Rubik:wght@500;600;700;800&display=swap');
 
 :root {
-  --font-display: 'Baloo 2', sans-serif;
-  --font-body: 'Nunito', sans-serif;
+  /* Both have Hebrew and Latin letters. Check that before swapping either. */
+  --font-display: 'Fredoka', sans-serif;
+  --font-body: 'Rubik', sans-serif;
 
   --text-heading: #f7f2ff;
   --text-muted-50: rgba(247, 242, 255, 0.5);
@@ -64,34 +65,51 @@
   --fs-min: 14px;
 }
 
+/* Each child's world: scenery in World.tsx, colors here. Text sits on
+   --surface, never straight on the scenery, to stay readable. */
+/* Magic forest */
 .theme-mia {
-  --accent: #ef7fc2;
-  --accent-strong: #df66b8;
-  --glow: rgba(239, 127, 194, 0.4);
-  --bg-gradient:
-    radial-gradient(circle at 15% 10%, rgba(239, 127, 194, 0.35), transparent 55%),
-    radial-gradient(circle at 90% 5%, rgba(108, 123, 240, 0.25), transparent 50%),
-    linear-gradient(180deg, #241a38 0%, #180f27 60%, #0f0a1c 100%);
+  --accent: #ff9ec7;
+  --accent-strong: #ff9ec7;
+  --world-top: #8ccb9b;
+  --world-bg: #2f6b4f;
+  --surface: #1f4a38;
+  --modal-surface: #183a2c;
+  --bg-gradient: linear-gradient(180deg, var(--world-top) 0, var(--world-bg) 340px);
 }
 
+/* Under the sea */
 .theme-sam {
-  --accent: #38d0b0;
-  --accent-strong: #2f9c86;
-  --glow: rgba(56, 208, 176, 0.4);
-  --bg-gradient:
-    radial-gradient(circle at 88% 8%, rgba(56, 208, 176, 0.3), transparent 55%),
-    radial-gradient(circle at 8% 85%, rgba(239, 127, 194, 0.2), transparent 50%),
-    linear-gradient(180deg, #12262a 0%, #0e1b24 60%, #0a1219 100%);
+  --accent: #ffb45c;
+  --accent-strong: #ffb45c;
+  --world-top: #3fb3c6;
+  --world-bg: #14607a;
+  --surface: #0e4257;
+  --modal-surface: #0b3547;
+  --bg-gradient: linear-gradient(180deg, var(--world-top) 0, var(--world-bg) 340px);
 }
 
+/* Stadium at night */
 .theme-alex {
-  --accent: #6c7bf0;
-  --accent-strong: #4650b0;
-  --glow: rgba(108, 123, 240, 0.4);
-  --bg-gradient:
-    radial-gradient(circle at 50% 0%, rgba(108, 123, 240, 0.32), transparent 55%),
-    radial-gradient(circle at 95% 60%, rgba(244, 193, 79, 0.18), transparent 50%),
-    linear-gradient(180deg, #14131f 0%, #0d0c15 60%, #060509 100%);
+  --accent: #d9f05a;
+  --accent-strong: #d9f05a;
+  --world-top: #101c33;
+  --world-bg: #1e5a34;
+  --surface: #14261d;
+  --modal-surface: #101f18;
+  --bg-gradient: linear-gradient(180deg, var(--world-top) 0, var(--world-bg) 340px);
+}
+
+.theme-mia,
+.theme-sam,
+.theme-alex {
+  --glow: transparent;
+  --card-bg: var(--surface);
+  --card-border: rgba(255, 255, 255, 0.16);
+  --track-bg: rgba(255, 255, 255, 0.2);
+  --text-muted-65: rgba(247, 242, 255, 0.88);
+  --text-muted-50: rgba(247, 242, 255, 0.82);
+  --text-muted-35: rgba(247, 242, 255, 0.78);
 }
 
 .theme-parent {
@@ -141,4 +159,18 @@ textarea {
 
 a {
   color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--coin);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
