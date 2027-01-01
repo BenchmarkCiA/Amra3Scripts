@@ -1,5 +1,6 @@
 "use client"
 
+import { shrinkImage } from "@/lib/utils/shrinkImage"
 import { useState, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Plus, Star, Trash2, Upload, X } from "lucide-react"
@@ -114,7 +115,7 @@ export default function ProductForm({ categories, product }: Props) {
       for (const file of Array.from(files)) {
         try {
           const form = new FormData()
-          form.append("file", file)
+          form.append("file", await shrinkImage(file))
           const res = await fetch("/api/upload", { method: "POST", body: form })
           const data = await res.json().catch(() => ({}))
           if (res.ok && data.url) {
@@ -124,8 +125,8 @@ export default function ProductForm({ categories, product }: Props) {
           } else {
             failed.push(`${file.name}: ${data.error ?? "upload failed"}`)
           }
-        } catch {
-          failed.push(`${file.name}: network error`)
+        } catch (err) {
+          failed.push(`${file.name}: ${err instanceof Error ? err.message : "network error"}`)
         }
       }
     } finally {

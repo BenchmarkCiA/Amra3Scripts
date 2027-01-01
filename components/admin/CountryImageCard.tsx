@@ -5,6 +5,7 @@ import Image from "next/image"
 import { Upload, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import type { Country } from "@/lib/countries"
+import { shrinkImage } from "@/lib/utils/shrinkImage"
 
 interface Props {
   country: Country
@@ -23,11 +24,12 @@ export default function CountryImageCard({ country, currentUrl }: Props) {
     setError(null)
     try {
       const fd = new FormData()
-      fd.append("file", file)
+      fd.append("file", await shrinkImage(file))
       fd.append("country_code", country.code)
       const res = await fetch("/api/upload/campaign", { method: "POST", body: fd })
-      const json = await res.json()
-      if (!res.ok) throw new Error(json.error)
+      // A gateway error (too large, timeout) is plain text, not JSON
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok || !json.url) throw new Error(json.error ?? "Upload failed. Please try again.")
       setUrl(json.url)
       router.refresh()
     } catch (e) {
@@ -81,7 +83,7 @@ export default function CountryImageCard({ country, currentUrl }: Props) {
           <div className="flex flex-col items-center gap-2 text-muted-foreground p-6 text-center">
             <Upload className="w-8 h-8" />
             <span className="text-sm font-medium">Click to upload</span>
-            <span className="text-xs">JPG, WebP · 1200×800 px (3:2) · max 4 MB</span>
+            <span className="text-xs">JPG, PNG or WebP · 2400×1600 px (3:2) is best · large files are resized</span>
           </div>
         )}
         {uploading && (
