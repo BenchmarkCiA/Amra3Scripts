@@ -7,9 +7,11 @@ import type { Product, ProductVariant } from "@/types"
 
 interface Props {
   product: Product
+  /** Personal text carried over from the homepage */
+  initialText?: string
 }
 
-export default function ProductVariants({ product }: Props) {
+export default function ProductVariants({ product, initialText = "" }: Props) {
   // Hidden (removed) variants stay in the DB for order history but are not sellable
   const variants = (product.variants ?? []).filter((v) => v.is_available)
   const [selected, setSelected] = useState<ProductVariant | null>(
@@ -18,7 +20,7 @@ export default function ProductVariants({ product }: Props) {
   const [adding, setAdding] = useState(false)
   const [announcement, setAnnouncement] = useState("")
   const [addError, setAddError] = useState("")
-  const [customText, setCustomText] = useState("")
+  const [customText, setCustomText] = useState(product.allow_personalization ? initialText : "")
   const { addItem } = useCart()
   const personalId = useId()
 

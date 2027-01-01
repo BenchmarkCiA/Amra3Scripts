@@ -8,6 +8,7 @@ import { requireAdminPage } from "@/lib/auth/session"
 import { db } from "@/lib/db"
 import { country_settings } from "@/lib/db/schema"
 import { COUNTRIES, isValidCountry } from "@/lib/countries"
+import { defaultContent } from "@/lib/storefront/copy"
 import CountryImageCard from "@/components/admin/CountryImageCard"
 import CountryContentForm from "@/components/admin/CountryContentForm"
 
@@ -25,45 +26,18 @@ export default async function CountrySettingsDetailPage({
 
   const isHe = code === "il"
 
-  const defaults = isHe
-    ? {
-        announcement: `כיתוב אישי על כל פריט · משלוח ל${country.shipLabel} · החזרה חינם 30 יום`,
-        heroH1a: "השורשים שלך.",
-        heroH1b: "בלי התנצלות.",
-        heroLead: `קולקציית ${country.nameHe} — הלבשה וציוד שנושאים את הכיתוב שאתה בוחר. הזהות שלך, בגוף ראשון.`,
-        heroCta1: "לכל הקולקציה",
-        heroCta2: "עיצוב את שלך",
-        collectionTitle: `הקולקציה של ${country.nameHe}`,
-        stat1Label: "+2,400",  stat1Sub: "לקוחות מרוצים",
-        stat2Label: "100%",    stat2Sub: "כיתוב אישי",
-        stat3Label: "30 יום",  stat3Sub: "החזרה חינם",
-        customizerH2a: "הכיתוב שלך.",
-        customizerH2b: "העוצמה שלך.",
-        customizerLead: "הוסף את השם שלך, שנה משמעותית, ציטוט מהלב — על כל פריט בקולקציה. זו הזהות שלך.",
-        customizerLabel: "הכיתוב שלך",
-        footerBadge: "שם ולוגו זמניים",
-        defaultMetaTitle: `קולקציית ${country.nameHe} | עוצמה`,
-        defaultMetaDescription: `הלבשה וציוד עם כיתוב אישי עבור ${country.nameHe}. הזהות שלך, בגוף ראשון.`,
-      }
-    : {
-        announcement: `Personal text on every item · Shipping to ${country.shipLabelEn} · Free returns 30 days`,
-        heroH1a: "Your roots.",
-        heroH1b: "No apologies.",
-        heroLead: `The ${country.nameEn} collection — apparel and gear carrying the text you choose. Your identity, in the first person.`,
-        heroCta1: "See full collection",
-        heroCta2: "Design yours",
-        collectionTitle: `The ${country.nameEn} Collection`,
-        stat1Label: "+2,400",   stat1Sub: "happy customers",
-        stat2Label: "100%",     stat2Sub: "personal text",
-        stat3Label: "30 days",  stat3Sub: "free returns",
-        customizerH2a: "Your text.",
-        customizerH2b: "Your strength.",
-        customizerLead: "Add your name, a meaningful year, a quote from the heart — on every item in the collection. This is your identity.",
-        customizerLabel: "Your text",
-        footerBadge: "Placeholder name & logo",
-        defaultMetaTitle: `${country.nameEn} Collection | OTZMA`,
-        defaultMetaDescription: `Premium personalized apparel and gear for ${country.nameEn}. Your roots, your text, delivered to your door.`,
-      }
+  const defaults = {
+    ...defaultContent(country),
+    ...(isHe
+      ? {
+          defaultMetaTitle: `קולקציית ${country.nameHe} | עוצמה`,
+          defaultMetaDescription: `הלבשה וציוד עם כיתוב אישי עבור ${country.nameHe}. הזהות שלך, בגוף ראשון.`,
+        }
+      : {
+          defaultMetaTitle: `${country.nameEn} Collection | OTZMA`,
+          defaultMetaDescription: `Premium personalized apparel and gear for ${country.nameEn}. Your roots, your text, delivered to your door.`,
+        }),
+  }
 
   return (
     <div>

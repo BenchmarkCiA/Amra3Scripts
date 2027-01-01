@@ -1,0 +1,37 @@
+import Image from "next/image"
+import type { ContentOverrides } from "@/lib/storefront/copy"
+import s from "./home.module.css"
+
+export default function HomeHero({ c, imageUrl }: { c: Required<ContentOverrides>; imageUrl?: string }) {
+  const facts = [
+    [c.stat1Label, c.stat1Sub],
+    [c.stat2Label, c.stat2Sub],
+    [c.stat3Label, c.stat3Sub],
+  ].filter(([label]) => label)
+
+  return (
+    <section className={s.hero}>
+      {imageUrl && <Image src={imageUrl} alt="" fill priority sizes="100vw" className={s.photo} />}
+      <div className={`${s.wrap} ${s.heroCopy}`}>
+        <h1 className={`${s.display} ${s.worn}`}>
+          <span>{c.heroH1a}</span> <span>{c.heroH1b}</span>
+        </h1>
+        <p className={s.lead}>{c.heroLead}</p>
+        <div className={s.actions}>
+          <a href="#collection" className={s.btn}>{c.heroCta1}</a>
+          <a href="#customizer" className={`${s.btn} ${s.ghost}`}>{c.heroCta2}</a>
+        </div>
+        {facts.length > 0 && (
+          <ul className={s.facts}>
+            {facts.map(([label, sub]) => (
+              <li key={label}>
+                <b>{label}</b>
+                {sub}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  )
+}

@@ -2,27 +2,7 @@
 
 import { useState } from "react"
 import type { Country } from "@/lib/countries"
-
-interface ContentOverrides {
-  announcement?: string
-  heroH1a?: string
-  heroH1b?: string
-  heroLead?: string
-  heroCta1?: string
-  heroCta2?: string
-  collectionTitle?: string
-  stat1Label?: string
-  stat1Sub?: string
-  stat2Label?: string
-  stat2Sub?: string
-  stat3Label?: string
-  stat3Sub?: string
-  customizerH2a?: string
-  customizerH2b?: string
-  customizerLead?: string
-  customizerLabel?: string
-  footerBadge?: string
-}
+import type { ContentOverrides } from "@/lib/storefront/copy"
 
 interface SeoOverrides {
   metaTitle?: string
@@ -33,15 +13,9 @@ interface Props {
   country: Country
   initialContent: ContentOverrides
   initialSeo: SeoOverrides
-  defaults: ContentOverrides & {
+  defaults: Required<ContentOverrides> & {
     defaultMetaTitle: string
     defaultMetaDescription: string
-    stat1Label: string; stat1Sub: string
-    stat2Label: string; stat2Sub: string
-    stat3Label: string; stat3Sub: string
-    customizerH2a: string; customizerH2b: string
-    customizerLead: string; customizerLabel: string
-    footerBadge: string
   }
 }
 
@@ -213,7 +187,7 @@ export default function CountryContentForm({ country, initialContent, initialSeo
           Stats Bar
         </h2>
         <p className="text-xs text-muted-foreground mb-5">
-          The three numbers shown below the hero image.
+          Up to three short facts under the headline. One without a value is not shown.
         </p>
         <div className="space-y-4">
           {([
@@ -244,7 +218,7 @@ export default function CountryContentForm({ country, initialContent, initialSeo
       {/* Customizer section */}
       <div className="bg-white rounded-xl border border-border p-6">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-          "Make It Yours" Section
+          Personal text section
         </h2>
         <p className="text-xs text-muted-foreground mb-5">
           The personalisation section below the product grid.
@@ -294,8 +268,8 @@ export default function CountryContentForm({ country, initialContent, initialSeo
           Text displayed in the dark footer at the bottom of the page.
         </p>
         <Field
-          label="Brand badge / tagline"
-          hint="Small pill shown under the logo in the footer"
+          label="Tagline"
+          hint="One line under the logo in the footer. Hidden when blank."
           value={content.footerBadge ?? ""}
           placeholder={defaults.footerBadge}
           onChange={(v) => setC("footerBadge", v)}

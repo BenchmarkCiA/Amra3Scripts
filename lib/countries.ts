@@ -87,6 +87,8 @@ export function isValidCountry(code: string): code is CountryCode {
 }
 
 export function formatCountryPrice(usdPrice: number, country: Country): string {
+  // Dollar prices are exact, so show the same cents the customer pays
+  if (country.code === 'us') return `$${Number.isInteger(usdPrice) ? usdPrice : usdPrice.toFixed(2)}`
   const converted = Math.round(usdPrice * country.currency.usdRate)
   if (country.code === 'il') return `${converted} ₪`
   return `${country.currency.symbol}${converted}`
