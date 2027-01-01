@@ -17,7 +17,11 @@ export default function HomeHero({ c, imageUrl, showCustomizer }: Props) {
 
   return (
     <section className={s.hero}>
-      {imageUrl && <Image src={imageUrl} alt="" fill priority sizes="100vw" className={s.photo} />}
+      {imageUrl && (
+        <div className={s.photo}>
+          <Image src={imageUrl} alt="" fill priority sizes="(max-width: 1365px) 100vw, 1365px" />
+        </div>
+      )}
       <div className={`${s.wrap} ${s.heroCopy}`}>
         <h1 className={`${s.display} ${s.worn}`}>
           <span>{c.heroH1a}</span> <span>{c.heroH1b}</span>
